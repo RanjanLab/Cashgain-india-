@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <!-- PWA / Mobile App Meta Tags -->
-    <meta name="theme-color" content="#00a86b">
+    <meta name="theme-color" content="#ffffff">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cashgain">
@@ -15,7 +15,16 @@
     
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        :root { --primary: #00a86b; --secondary: #008f5a; --bg: #f4f6f9; --card: #ffffff; --text-main: #333; --text-light: #777; }
+        /* WHITE LIGHT THEME VARIABLES */
+        :root { 
+            --primary: #00a86b; 
+            --secondary: #008f5a; 
+            --bg: #ffffff; 
+            --card: #ffffff; 
+            --text-main: #1a1a1a; 
+            --text-light: #666666; 
+            --border-color: #f0f0f0;
+        }
         
         /* Mobile App Base Setup */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -29,154 +38,147 @@
         }
         input, .refer-code, .upi-text { user-select: text; -webkit-user-select: text; }
 
-        /* App Bar */
-        .app-bar { 
-            background: var(--primary); 
-            color: white; 
-            padding: 15px 20px; 
-            box-shadow: 0 2px 10px rgba(0,168,107,0.2); 
-            position: sticky; 
-            top: 0; 
-            z-index: 100;
-            padding-top: max(15px, env(safe-area-inset-top)); 
-        }
-        #appBarTitle { font-size: 1.2rem; font-weight: 600; }
-
-        /* Page Transitions - Faster and Smoother */
+        /* Page Transitions */
         .page { display: none; padding: 12px 15px; animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards; will-change: transform, opacity; }
         .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+        /* INDIVIDUAL PAGE HEADERS (Fresh Look) */
+        .page-header { 
+            display: flex; align-items: center; justify-content: space-between; 
+            margin: -12px -15px 15px -15px; padding: 15px 20px; 
+            padding-top: max(15px, env(safe-area-inset-top)); 
+            background: var(--card); position: sticky; top: 0; z-index: 100; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        .page-header.no-border { border-bottom: none; }
+        
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-dp { width: 42px; height: 42px; border-radius: 50%; background: rgba(0, 168, 107, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; overflow: hidden; border: 1.5px solid var(--primary); text-transform: uppercase;}
+        .header-title { font-size: 1.2rem; font-weight: 700; color: var(--text-main); letter-spacing: 0.3px;}
+        
+        .sub-page-header { 
+            display: flex; align-items: center; gap: 15px; 
+            margin: -12px -15px 15px -15px; padding: 15px 20px; 
+            padding-top: max(15px, env(safe-area-inset-top)); 
+            background: var(--card); position: sticky; top: 0; z-index: 100; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        .back-icon { font-size: 1.3rem; color: var(--text-main); cursor: pointer; padding: 5px; transition: transform 0.2s;}
+        .back-icon:active { transform: scale(0.9); }
+
         /* Form Controls */
-        .auth-container { max-width: 400px; margin: 30px auto; background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.04); }
+        .auth-container { max-width: 400px; margin: 20px auto; background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
         .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
-        .input-group input { width: 100%; padding: 12px; border: 1.5px solid #eee; border-radius: 12px; font-size: 1rem; outline: none; background: #fafafa; transition: 0.2s ease; }
+        .input-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-light); font-weight: 600; }
+        .input-group input { width: 100%; padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 12px; font-size: 1rem; outline: none; background: #fafafa; transition: 0.2s ease; }
         .input-group input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(0,168,107,0.1); }
         
         /* Buttons */
-        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 10px rgba(0,168,107,0.2); will-change: transform; }
+        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 10px rgba(0,168,107,0.25); will-change: transform; }
         .btn:active { background: var(--secondary); transform: scale(0.96); box-shadow: 0 2px 5px rgba(0,168,107,0.2); }
         .toggle-link { text-align: center; margin-top: 15px; color: var(--primary); cursor: pointer; font-size: 0.9rem; font-weight: bold; padding: 10px;}
         .forgot-link { text-align: right; margin-top: -10px; margin-bottom: 12px; color: var(--primary); cursor: pointer; font-size: 0.85rem; font-weight: 600; padding: 5px;}
 
-        /* Modern Dashboard Cards (Compacted) */
-        .balance-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 16px; padding: 15px 20px; color: white; margin-bottom: 12px; box-shadow: 0 6px 15px rgba(0, 168, 107, 0.2); position: relative; overflow: hidden; }
-        .balance-card::after { content: ''; position: absolute; top: -50%; right: -20%; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+        /* Modern Dashboard Cards */
+        .balance-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 18px; padding: 18px 20px; color: white; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(0, 168, 107, 0.25); position: relative; overflow: hidden; }
+        .balance-card::after { content: ''; position: absolute; top: -50%; right: -20%; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%; pointer-events: none;}
         
         .balance-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; position: relative; z-index: 2;}
         .balance-header h3 { font-weight: 500; font-size: 0.95rem; opacity: 0.9; margin: 0; }
-        .refresh-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 4px 8px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; transition: background 0.2s; display: flex; align-items: center; gap: 5px;}
+        .refresh-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: background 0.2s; display: flex; align-items: center; gap: 5px;}
         .refresh-btn:active { background: rgba(255,255,255,0.4); transform: scale(0.95);}
-        .refresh-btn i { font-size: 0.75rem; }
         
-        .balance-card h1 { font-size: 2rem; margin: 5px 0 10px 0; font-weight: 700; position: relative; z-index: 2;}
-        .stats-row { display: flex; justify-content: space-between; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px; position: relative; z-index: 2;}
+        .balance-card h1 { font-size: 2.2rem; margin: 5px 0 12px 0; font-weight: 800; position: relative; z-index: 2; letter-spacing: 0.5px;}
+        .stats-row { display: flex; justify-content: space-between; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px; position: relative; z-index: 2;}
         .stat-box { text-align: center; width: 48%; }
         .stat-box span { font-size: 0.75rem; opacity: 0.9; }
-        .stat-box h4 { font-size: 1rem; font-weight: 600; margin-top: 2px;}
+        .stat-box h4 { font-size: 1.05rem; font-weight: 700; margin-top: 4px;}
 
-        /* Action Buttons (Compacted) */
-        .action-buttons-row { display: flex; gap: 10px; margin-bottom: 15px; }
-        .action-btn { flex: 1; padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; border: none; color: white; display: flex; justify-content: center; align-items: center; gap: 6px; cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 8px rgba(0,0,0,0.08); }
+        /* Action Buttons */
+        .action-buttons-row { display: flex; gap: 12px; margin-bottom: 20px; }
+        .action-btn { flex: 1; padding: 12px 12px; border-radius: 14px; font-size: 0.95rem; font-weight: bold; border: none; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .action-btn:active { transform: scale(0.95); }
         .action-btn.deposit { background: var(--primary); }
-        .action-btn.withdraw { background: #2c3e50; }
+        .action-btn.withdraw { background: #1a1a1a; } 
 
-        /* Section Titles & Lists (Compacted) */
-        .section-title { font-size: 1.05rem; margin-bottom: 10px; color: var(--text-main); font-weight: 700; }
-        .history-item { background: var(--card); padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border-left: 4px solid var(--primary); gap: 8px; }
+        /* Section Titles & Lists */
+        .section-title { font-size: 1.1rem; margin-bottom: 12px; color: var(--text-main); font-weight: 800; }
+        .history-item { background: var(--card); padding: 14px; border-radius: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); border-left: 4px solid var(--primary); gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .history-item.withdraw { border-left-color: #e74c3c; }
         .history-item.pending { border-left-color: #f39c12; }
         .history-info { flex: 1; min-width: 0; } 
-        .history-info h4 { font-size: 0.95rem; color: var(--text-main); font-weight: 600; margin-bottom: 2px; }
-        .history-info p { font-size: 0.75rem; color: var(--text-light); word-wrap: break-word; margin-bottom: 2px; } 
-        .history-amount { font-weight: bold; font-size: 1.05rem; color: var(--primary); white-space: nowrap; text-align: right; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;} 
+        .history-info h4 { font-size: 0.95rem; color: var(--text-main); font-weight: 700; margin-bottom: 3px; }
+        .history-info p { font-size: 0.8rem; color: var(--text-light); word-wrap: break-word; margin-bottom: 0; } 
+        .history-amount { font-weight: 800; font-size: 1.05rem; color: var(--primary); white-space: nowrap; text-align: right; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;} 
         .withdraw .history-amount { color: #e74c3c; }
         
-        /* WhatsApp Button Customizer */
-        .wa-btn { background-color: #25D366; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; margin-top: 5px; transition: transform 0.15s;}
+        /* WhatsApp Button */
+        .wa-btn { background-color: #25D366; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin-top: 5px; transition: transform 0.15s;}
         .wa-btn:active { transform: scale(0.95); }
 
         /* Bottom Navigation */
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); z-index: 100; border-top-left-radius: 20px; border-top-right-radius: 20px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-        .nav-item { text-align: center; color: #a0a0a0; font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); flex: 1; padding: 4px 0;}
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid var(--border-color); z-index: 100; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+        .nav-item { text-align: center; color: #999; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.3s ease; flex: 1; padding: 4px 0;}
         .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; transition: transform 0.2s; }
         .nav-item.active { color: var(--primary); }
         .nav-item.active i { transform: translateY(-3px); }
 
-        /* User Profile Card (Compacted) */
-        .profile-card { background: var(--card); padding: 12px 15px; border-radius: 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1.5px solid #eee;}
-        .profile-avatar { width: 48px; height: 48px; background: rgba(0,168,107,0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
-        .profile-details { flex: 1; }
-        .profile-details h2 { font-size: 1.05rem; color: var(--text-main); margin-bottom: 2px; }
-        .profile-details p { font-size: 0.8rem; color: var(--text-light); font-weight: 500;}
-
-        /* Manage Grid (Compacted) */
-        .manage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .manage-card { background: var(--card); padding: 15px 12px; text-align: center; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.2s;}
-        .manage-card:active { transform: scale(0.95); }
-        .manage-card i { font-size: 1.8rem; color: var(--primary); margin-bottom: 8px; display: block;}
-        .manage-card h4 { font-size: 0.9rem; color: var(--text-main); font-weight: 600; }
+        /* Manage List (Vertical Setup) */
+        .manage-list { display: flex; flex-direction: column; gap: 12px; margin-top: 5px; }
+        .manage-item { background: var(--card); padding: 16px 20px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s; display: flex; align-items: center; gap: 15px; }
+        .manage-item:active { transform: scale(0.98); background: #fafafa; }
+        .manage-item i.main-icon { font-size: 1.4rem; color: var(--primary); width: 25px; text-align: center; }
+        .manage-item h4 { font-size: 1rem; color: var(--text-main); font-weight: 600; flex: 1; margin: 0; }
+        .manage-item i.arrow { color: #ccc; font-size: 1rem; }
 
         /* Refer Box */
-        .refer-box { background: var(--card); padding: 20px; border-radius: 16px; text-align: center; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
-        .refer-code { font-size: 1.6rem; font-weight: bold; color: var(--primary); letter-spacing: 2px; margin: 15px 0; border: 2px dashed rgba(0,168,107,0.3); padding: 12px; border-radius: 12px; background: rgba(0,168,107,0.03); }
+        .refer-box { background: var(--card); padding: 25px 20px; border-radius: 16px; text-align: center; margin-bottom: 15px; border: 1px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .refer-code { font-size: 1.8rem; font-weight: 800; color: var(--primary); letter-spacing: 2px; margin: 15px 0; border: 2px dashed rgba(0,168,107,0.3); padding: 15px; border-radius: 12px; background: rgba(0,168,107,0.03); }
 
         /* Alert Modal */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 2000; }
         .modal-box { background: white; padding: 25px; border-radius: 20px; width: 85%; max-width: 320px; text-align: center; animation: zoomIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
-        .modal-box i.icon { font-size: 3rem; color: var(--primary); margin-bottom: 15px; }
-        .modal-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; color: var(--text-main); }
-        .modal-desc { font-size: 0.9rem; color: var(--text-light); margin-bottom: 20px; line-height: 1.4; word-wrap: break-word;}
-        .modal-btn { background: var(--primary); color: white; padding: 10px 20px; border: none; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
+        .modal-box i.icon { font-size: 3.5rem; color: var(--primary); margin-bottom: 15px; }
+        .modal-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 10px; color: var(--text-main); }
+        .modal-desc { font-size: 0.95rem; color: var(--text-light); margin-bottom: 20px; line-height: 1.5; word-wrap: break-word;}
+        .modal-btn { background: var(--primary); color: white; padding: 12px 20px; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; width: 100%; cursor: pointer; }
         @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        /* Bottom Sheet Modal (For Withdraw & KYC) */
-        .form-modal { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px; z-index: 1500; box-shadow: 0 -10px 25px rgba(0,0,0,0.1); animation: slideUp 0.3s cubic-bezier(0.1, 0.8, 0.3, 1); height: 85vh; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom));}
-        .form-modal::before { content: ''; display: block; width: 40px; height: 5px; background: #e0e0e0; border-radius: 10px; margin: 0 auto 20px auto; }
-        .close-form { position: absolute; right: 20px; top: 20px; font-size: 1.3rem; color: #aaa; cursor: pointer; background: #f4f6f9; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        /* Bottom Sheet Modal */
+        .form-modal { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-radius: 24px 24px 0 0; padding: 25px 20px; z-index: 1500; box-shadow: 0 -10px 25px rgba(0,0,0,0.05); animation: slideUp 0.3s cubic-bezier(0.1, 0.8, 0.3, 1); height: 85vh; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-color);}
+        .form-modal::before { content: ''; display: block; width: 40px; height: 5px; background: #ddd; border-radius: 10px; margin: 0 auto 20px auto; }
+        .close-form { position: absolute; right: 20px; top: 20px; font-size: 1.3rem; color: #888; cursor: pointer; background: #f5f5f5; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
         /* PWA Install App Modal */
         .install-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: flex-end; z-index: 4000; padding-bottom: 20px;}
-        .install-box { background: white; padding: 25px 20px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
-        .ios-instruction { font-size: 0.9rem; background: #f8f9fa; padding: 12px; border-radius: 12px; border: 1.5px dashed #ccc; margin-bottom: 15px; color: var(--text-main); display: none;}
+        .install-box { background: white; padding: 30px 20px; border-radius: 24px; width: 92%; max-width: 400px; text-align: center; animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .ios-instruction { font-size: 0.95rem; background: #f8f9fa; padding: 15px; border-radius: 12px; border: 1.5px dashed #ccc; margin-bottom: 20px; color: var(--text-main); display: none;}
 
         /* Loader */
-        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); display: none; justify-content: center; align-items: center; z-index: 3000; }
-        .spinner { border: 4px solid #eee; border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 0.6s linear infinite; }
+        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .spinner { border: 4px solid #f0f0f0; border-top: 4px solid var(--primary); border-radius: 50%; width: 45px; height: 45px; animation: spin 0.6s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* Sticky History Header */
-        .sticky-history { position: -webkit-sticky; position: sticky; top: 52px; background-color: var(--bg); z-index: 95; margin: -12px -15px 10px -15px; padding: 12px 15px 5px 15px; }
-        @supports (padding-top: env(safe-area-inset-top)) { .sticky-history { top: calc(52px + env(safe-area-inset-top)); } }
-
-        /* History Navigation Filters */
-        .history-filters { display:flex; gap:8px; overflow-x:auto; padding-bottom:5px; margin-bottom:5px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        /* History Navigation Filters (Merged in Header) */
+        .history-filters { display:flex; gap:10px; overflow-x:auto; padding-bottom:12px; margin-bottom:0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .history-filters::-webkit-scrollbar { display: none; }
-        .history-filters .btn { width: auto; flex: 1 0 auto; margin: 0; padding: 10px 14px; font-size: 0.85rem; background: var(--card); color: var(--text-main); border: 1.5px solid #eee; border-radius: 20px; white-space: nowrap; box-shadow: none; font-weight: 600;}
-        .history-filters .btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 8px rgba(0,168,107,0.2); }
+        .history-filters .btn { width: auto; flex: 1 0 auto; margin: 0; padding: 10px 16px; font-size: 0.9rem; background: var(--card); color: var(--text-main); border: 1.5px solid var(--border-color); border-radius: 20px; white-space: nowrap; box-shadow: none; font-weight: 700;}
+        .history-filters .btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(0,168,107,0.2); }
 
-        /* New Deposit Elements CSS */
-        .btn-amt { flex: 1; padding: 10px 0; background: white; border: 1.5px solid var(--primary); color: var(--primary); border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.1s; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+        /* Deposit Elements CSS */
+        .btn-amt { flex: 1; padding: 12px 0; background: white; border: 1.5px solid var(--primary); color: var(--primary); border-radius: 10px; font-weight: bold; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.1s; font-size: 0.95rem; }
         .btn-amt:active { background: var(--primary); color: white; transform: scale(0.95);}
-        .utr-paste-btn { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 168, 107, 0.1); border: 1.5px solid var(--primary); color: var(--primary); padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.8rem; z-index: 2;}
+        .utr-paste-btn { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 168, 107, 0.1); border: 1.5px solid var(--primary); color: var(--primary); padding: 8px 15px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.85rem; z-index: 2;}
         .utr-paste-btn:active { background: var(--primary); color: white; transform: scale(0.95); }
-        .qr-container { text-align: center; margin-bottom: 15px; background: #fafafa; padding: 12px; border-radius: 12px;}
-        .qr-container img { max-width: 150px; border-radius: 10px; padding: 8px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
-        .upi-text { font-size: 1rem; font-weight: bold; color: var(--primary); margin-top: 10px; letter-spacing: 1px;}
+        .qr-container { text-align: center; margin-bottom: 20px; background: #fafafa; padding: 15px; border-radius: 16px; border: 1px solid var(--border-color);}
+        .qr-container img { max-width: 160px; border-radius: 12px; padding: 10px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;}
+        .upi-text { font-size: 1.05rem; font-weight: bold; color: var(--primary); margin-top: 12px; letter-spacing: 1px;}
     </style>
 </head>
 <body>
 
-    <div class="app-bar">
-        <div style="display: flex; align-items: center; justify-content: center; position: relative; width: 100%;">
-            <i class="fas fa-arrow-left" id="backBtn" style="display:none; position:absolute; left:0; font-size:1.2rem; cursor:pointer;"></i>
-            <span id="appBarTitle">Login</span>
-        </div>
-    </div>
-    
     <div class="loader-overlay" id="loader"><div class="spinner"></div></div>
 
     <div class="modal-overlay" id="alertModal">
@@ -192,64 +194,76 @@
     <div class="install-modal" id="installModal">
         <div class="install-box">
             <div class="close-form" onclick="closeInstallModal()" style="top: 15px; right: 15px; position: absolute;"><i class="fas fa-times"></i></div>
-            <div style="background: var(--primary); width: 60px; height: 60px; border-radius: 16px; margin: 0 auto 12px auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem; font-weight: bold; box-shadow: 0 5px 15px rgba(0,168,107,0.3);">CG</div>
-            <h3 style="margin-bottom: 8px; color: var(--text-main); font-size: 1.2rem;">Install Cashgain App</h3>
-            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 15px;">Get a faster, safer, and app-like experience directly on your Home Screen and App List.</p>
+            <div style="background: var(--primary); width: 65px; height: 65px; border-radius: 18px; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold; box-shadow: 0 6px 15px rgba(0,168,107,0.3);">CG</div>
+            <h3 style="margin-bottom: 10px; color: var(--text-main); font-size: 1.3rem; font-weight: 800;">Install Cashgain App</h3>
+            <p style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 20px;">Get a faster, safer, and app-like experience directly on your Home Screen and App List.</p>
             <div class="ios-instruction" id="iosInstruction">
                 To install on iPhone/iPad: tap the <b>Share</b> icon <i class="fas fa-external-link-alt" style="color:var(--primary); margin:0 4px;"></i> below and select <br><b>"Add to Home Screen"</b>.
             </div>
-            <button class="btn" id="installBtn" onclick="installApp()" style="margin-bottom: 10px;">Install Now</button>
-            <button class="btn" onclick="closeInstallModal()" style="background: white; color: var(--text-light); box-shadow: none; border: 2px solid #eee; padding: 10px;">Maybe Later</button>
+            <button class="btn" id="installBtn" onclick="installApp()" style="margin-bottom: 12px;">Install Now</button>
+            <button class="btn" onclick="closeInstallModal()" style="background: white; color: var(--text-light); box-shadow: none; border: 2px solid #eee; padding: 12px;">Maybe Later</button>
         </div>
     </div>
 
     <!-- LOGIN PAGE -->
     <div id="pageLogin" class="page active">
+        <div style="text-align: center; margin-top: 40px; margin-bottom: 20px;">
+            <div style="background: var(--primary); width: 70px; height: 70px; border-radius: 20px; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 2.2rem; font-weight: bold; box-shadow: 0 6px 15px rgba(0,168,107,0.25);">CG</div>
+            <h1 style="color: var(--text-main); font-weight: 800;">Cashgain</h1>
+        </div>
         <div class="auth-container">
-            <h2 style="text-align: center; color: var(--primary); margin-bottom: 20px; font-size: 1.6rem;">Welcome Back!</h2>
+            <h2 style="text-align: center; color: var(--text-main); margin-bottom: 25px; font-size: 1.5rem; font-weight: 800;">Welcome Back!</h2>
             <div class="input-group"><label>Mobile Number or User ID</label><input type="text" id="loginId" placeholder="Enter ID or Mobile"></div>
             <div class="input-group"><label>Password</label><input type="password" id="loginPass" placeholder="Enter Password"></div>
-            <div class="forgot-link" onclick="switchPage('pageForgot', 'Forgot Password')">Forgot Password?</div>
-            <button class="btn" onclick="handleLogin()" style="margin-top: 10px;">Login Securely</button>
-            <div class="toggle-link" onclick="switchPage('pageRegister', 'Register')">Don't have an account? Register</div>
+            <div class="forgot-link" onclick="switchPage('pageForgot')">Forgot Password?</div>
+            <button class="btn" onclick="handleLogin()" style="margin-top: 15px; padding: 14px; font-size: 1.05rem;">Login Securely</button>
+            <div class="toggle-link" onclick="switchPage('pageRegister')">Don't have an account? Register</div>
         </div>
     </div>
 
     <!-- FORGOT PASSWORD PAGE -->
     <div id="pageForgot" class="page">
-        <div class="auth-container">
-            <h2 style="text-align: center; color: var(--primary); margin-bottom: 20px; font-size: 1.6rem;">Forgot Password</h2>
-            <p style="text-align: center; color: var(--text-light); font-size: 0.85rem; margin-bottom: 20px;">Enter your registered Mobile Number or Email to recover your password.</p>
+        <div class="sub-page-header" style="background: transparent; border: none; padding-top: 20px;">
+            <i class="fas fa-arrow-left back-icon" onclick="switchPage('pageLogin')"></i>
+        </div>
+        <div class="auth-container" style="margin-top: 0;">
+            <h2 style="text-align: center; color: var(--text-main); margin-bottom: 15px; font-size: 1.5rem; font-weight: 800;">Forgot Password</h2>
+            <p style="text-align: center; color: var(--text-light); font-size: 0.9rem; margin-bottom: 25px;">Enter your registered Mobile Number or Email to recover your password.</p>
             <div class="input-group"><label>Mobile Number or Email</label><input type="text" id="forgotId" placeholder="Enter Mobile or Email"></div>
-            <button class="btn" onclick="handleForgotPass()" style="margin-top: 10px;">Send Password</button>
-            <div class="toggle-link" onclick="switchPage('pageLogin', 'Login')">Back to Login</div>
+            <button class="btn" onclick="handleForgotPass()" style="margin-top: 15px; padding: 14px;">Send Password</button>
         </div>
     </div>
 
     <!-- REGISTER PAGE -->
     <div id="pageRegister" class="page">
-        <div class="auth-container">
-            <h2 style="text-align: center; color: var(--primary); margin-bottom: 20px; font-size: 1.6rem;">Create Account</h2>
-            <div class="input-group"><label>Full Name</label><input type="text" id="regName"></div>
-            <div class="input-group"><label>Mobile Number</label><input type="number" id="regMobile"></div>
-            <div class="input-group"><label>Email</label><input type="email" id="regEmail"></div>
-            <div class="input-group"><label>Password</label><input type="password" id="regPass"></div>
-            <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="regReferral"></div>
-            <button class="btn" onclick="handleRegister()" style="margin-top: 10px;">Register Now</button>
-            <div class="toggle-link" onclick="switchPage('pageLogin', 'Login')">Already have an account? Login</div>
+        <div class="sub-page-header" style="background: transparent; border: none; padding-top: 20px;">
+            <i class="fas fa-arrow-left back-icon" onclick="switchPage('pageLogin')"></i>
+        </div>
+        <div class="auth-container" style="margin-top: 0;">
+            <h2 style="text-align: center; color: var(--text-main); margin-bottom: 25px; font-size: 1.5rem; font-weight: 800;">Create Account</h2>
+            <div class="input-group"><label>Full Name</label><input type="text" id="regName" placeholder="Enter Full Name"></div>
+            <div class="input-group"><label>Mobile Number</label><input type="number" id="regMobile" placeholder="Enter Mobile"></div>
+            <div class="input-group"><label>Email</label><input type="email" id="regEmail" placeholder="Enter Email Address"></div>
+            <div class="input-group"><label>Password</label><input type="password" id="regPass" placeholder="Create Password"></div>
+            <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="regReferral" placeholder="Enter Referral Code"></div>
+            <button class="btn" onclick="handleRegister()" style="margin-top: 15px; padding: 14px; font-size: 1.05rem;">Register Now</button>
+            <div class="toggle-link" onclick="switchPage('pageLogin')">Already have an account? Login</div>
         </div>
     </div>
 
     <!-- HOME PAGE -->
     <div id="pageHome" class="page">
         
-        <!-- Profile Card Added to Home Page -->
-        <div class="profile-card">
-            <div class="profile-avatar"><i class="fas fa-user"></i></div>
-            <div class="profile-details">
-                <h2 id="profNameHome">User</h2>
-                <p>ID: <span id="profIdHome">---</span></p>
+        <!-- DYNAMIC HEADER WITH DP -->
+        <div class="page-header no-border">
+            <div class="header-left">
+                <div class="header-dp" id="topDpHome">U</div>
+                <div>
+                    <h3 style="font-size: 0.85rem; color: var(--text-light); font-weight: 600; margin-bottom: 2px;">Welcome back,</h3>
+                    <div class="header-title" id="topNameHome">User</div>
+                </div>
             </div>
+            <i class="fas fa-bell" style="color: var(--text-main); font-size: 1.3rem;"></i>
         </div>
 
         <div class="balance-card">
@@ -273,20 +287,27 @@
             </button>
         </div>
 
-        <h3 class="section-title">Recent Earning History</h3>
+        <!-- RECENT EARNING HISTORY HEADER -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; margin-top: 25px;">
+            <h3 class="section-title" style="margin-bottom: 0;">Recent Earning</h3>
+        </div>
         <div id="homeRecentEarnings"></div>
     </div>
 
     <!-- REFER PAGE -->
     <div id="pageRefer" class="page">
+        <div class="page-header">
+            <div class="header-title">Refer & Earn</div>
+        </div>
+
         <div class="refer-box">
-            <h3>Your Referral Code</h3>
+            <h3 style="color: var(--text-main); font-weight: 800;">Your Referral Code</h3>
             <div class="refer-code" id="myReferCode">---</div>
             <button class="btn" onclick="shareReferral()"><i class="fas fa-share-nodes"></i> Share Link</button>
         </div>
-        <div class="stats-row" style="background: var(--card); padding: 15px; border-radius: 16px; margin-bottom: 15px; border:none; box-shadow: 0 4px 10px rgba(0,0,0,0.04);">
-            <div class="stat-box" style="color:var(--text-main);"><span>Total Referrals</span><h4 id="refCount">0</h4></div>
-            <div class="stat-box" style="color:var(--text-main);"><span>Commission</span><h4 id="refComm" style="color: var(--primary);">₹0.00</h4></div>
+        <div class="stats-row" style="background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 20px; border: 1px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+            <div class="stat-box" style="color:var(--text-main);"><span>Total Referrals</span><h4 id="refCount" style="font-size: 1.2rem;">0</h4></div>
+            <div class="stat-box" style="color:var(--text-main);"><span>Commission</span><h4 id="refComm" style="color: var(--primary); font-size: 1.2rem;">₹0.00</h4></div>
         </div>
         <h3 class="section-title">Referral User History</h3>
         <div id="referHistoryList"></div>
@@ -294,14 +315,9 @@
 
     <!-- HISTORY PAGE -->
     <div id="pageHistory" class="page">
-        <div class="sticky-history">
-            <div class="profile-card" style="margin-bottom: 12px; padding: 12px;">
-                <div class="profile-avatar" style="width: 40px; height: 40px; font-size: 1.2rem;"><i class="fas fa-user"></i></div>
-                <div class="profile-details">
-                    <h2 id="profNameHist" style="font-size: 1rem;">User</h2>
-                    <p style="font-size: 0.75rem;">ID: <span id="profIdHist">---</span></p>
-                </div>
-            </div>
+        <!-- History Navigation Filters Merged inside Header -->
+        <div class="page-header" style="display: block; padding-bottom: 0;">
+            <div class="header-title" style="margin-bottom: 15px;">Transaction History</div>
             <div class="history-filters">
                 <button class="btn active" onclick="renderHistory('all', this)">All</button>
                 <button class="btn" onclick="renderHistory('deposits', this)">Deposit</button>
@@ -309,112 +325,121 @@
                 <button class="btn" onclick="renderHistory('earnings', this)">Earning</button>
             </div>
         </div>
-        <div id="mainHistoryList"></div>
+        
+        <div id="mainHistoryList" style="margin-top: 15px;"></div>
     </div>
 
     <!-- MANAGE PAGE -->
     <div id="pageManage" class="page">
-        <div class="profile-card">
-            <div class="profile-avatar"><i class="fas fa-user"></i></div>
-            <div class="profile-details">
-                <h2 id="profName">User</h2>
-                <p>ID: <span id="profId">---</span></p>
-            </div>
+        <div class="page-header">
+            <div class="header-title">Manage Account</div>
         </div>
 
-        <div class="manage-grid">
-            <div class="manage-card" onclick="openDepositPage()">
-                <i class="fas fa-wallet"></i><h4>Deposit Funds</h4>
+        <div class="manage-list">
+            <div class="manage-item" onclick="openDepositPage()">
+                <i class="fas fa-wallet main-icon"></i><h4>Deposit Funds</h4><i class="fas fa-chevron-right arrow"></i>
             </div>
-            <div class="manage-card" onclick="openForm('withdrawForm')">
-                <i class="fas fa-hand-holding-usd"></i><h4>Withdraw Funds</h4>
+            <div class="manage-item" onclick="openForm('withdrawForm')">
+                <i class="fas fa-hand-holding-usd main-icon"></i><h4>Withdraw Funds</h4><i class="fas fa-chevron-right arrow"></i>
             </div>
-            <div class="manage-card" onclick="openForm('kycForm')">
-                <i class="fas fa-building-columns"></i><h4>Update KYC</h4>
+            <div class="manage-item" onclick="openForm('kycForm')">
+                <i class="fas fa-building-columns main-icon"></i><h4>Update KYC</h4><i class="fas fa-chevron-right arrow"></i>
             </div>
-            <div class="manage-card" onclick="openEmailSupport()">
-                <i class="fas fa-envelope" style="color:#3498db;"></i><h4>Email Support</h4>
+            <div class="manage-item" onclick="openEmailSupport()">
+                <i class="fas fa-envelope main-icon" style="color:#3498db;"></i><h4>Email Support</h4><i class="fas fa-chevron-right arrow"></i>
             </div>
-            <div class="manage-card" onclick="logout()">
-                <i class="fas fa-power-off" style="color:#e74c3c;"></i><h4>Logout</h4>
+            <div class="manage-item" onclick="logout()">
+                <i class="fas fa-power-off main-icon" style="color:#e74c3c;"></i><h4 style="color: #e74c3c;">Logout Securely</h4><i class="fas fa-chevron-right arrow"></i>
             </div>
         </div>
     </div>
 
     <!-- NEW DEPOSIT PAGE FLOW -->
     <div id="pageDeposit" class="page">
+        <!-- Sub Page Header for Fresh Look -->
+        <div class="sub-page-header">
+            <i class="fas fa-arrow-left back-icon" onclick="goBackToMain()"></i>
+            <div class="header-title">Deposit Funds</div>
+        </div>
+
         <div class="auth-container" style="margin-top: 15px;">
             <div class="input-group">
-                <label style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 10px;">Enter Amount to Deposit (₹)</label>
-                <input type="number" id="newDepAmount" placeholder="₹0" style="text-align: center; font-size: 1.6rem; font-weight: 800; color: var(--primary); padding: 12px; border-radius: 12px; background: rgba(0, 168, 107, 0.05); border: 2px solid var(--primary); box-shadow: 0 2px 8px rgba(0, 168, 107, 0.1);">
+                <label style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 12px; text-align: center;">Enter Amount to Deposit (₹)</label>
+                <input type="number" id="newDepAmount" placeholder="₹0" style="text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--primary); padding: 15px; border-radius: 14px; background: rgba(0, 168, 107, 0.05); border: 2px solid var(--primary); box-shadow: 0 4px 12px rgba(0, 168, 107, 0.1);">
             </div>
             
-            <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px; margin-bottom: 25px;">
                 <button class="btn-amt" onclick="document.getElementById('newDepAmount').value=500">500</button>
                 <button class="btn-amt" onclick="document.getElementById('newDepAmount').value=1000">1000</button>
                 <button class="btn-amt" onclick="document.getElementById('newDepAmount').value=2000">2000</button>
                 <button class="btn-amt" onclick="document.getElementById('newDepAmount').value=5000">5000</button>
             </div>
             
-            <button class="btn" onclick="goToScanPay()" style="font-size: 1.05rem; padding: 12px;">Pay</button>
+            <button class="btn" onclick="goToScanPay()" style="font-size: 1.1rem; padding: 14px;">Proceed to Pay</button>
         </div>
     </div>
 
     <!-- NEW SCAN & PAY PAGE -->
     <div id="pageScanPay" class="page">
+        <!-- Sub Page Header for Fresh Look -->
+        <div class="sub-page-header">
+            <i class="fas fa-arrow-left back-icon" onclick="switchPage('pageDeposit')"></i>
+            <div class="header-title">Scan & Pay</div>
+        </div>
+
         <div class="auth-container" style="margin-top: 10px; text-align: center;">
             
-            <div class="qr-container" style="padding: 15px; background: white; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1.5px solid #eee;">
-                <h3 style="margin-bottom: 10px; color:var(--text-main); font-size:1.2rem; font-weight: 800;">Pay <span id="displayPayAmount" style="color:var(--primary);">₹0</span></h3>
+            <div class="qr-container">
+                <h3 style="margin-bottom: 15px; color:var(--text-main); font-size:1.3rem; font-weight: 800;">Pay <span id="displayPayAmount" style="color:var(--primary);">₹0</span></h3>
                 <div id="qrLoaderNew" style="display: none; justify-content: center; margin: 30px 0;"><div class="spinner"></div></div>
-                <img id="paymentQrNew" src="" alt="Payment QR" style="max-width: 150px; margin-bottom: 5px; display: none;" onload="document.getElementById('qrLoaderNew').style.display='none'; this.style.display='inline-block';">
-                <div class="upi-text" id="upiDisplayNew" style="font-size: 0.95rem; margin-top: 8px;"></div>
+                <img id="paymentQrNew" src="" alt="Payment QR" style="max-width: 160px; margin-bottom: 10px; display: none;" onload="document.getElementById('qrLoaderNew').style.display='none'; this.style.display='inline-block';">
+                <div class="upi-text" id="upiDisplayNew" style="font-size: 1rem; margin-top: 8px;"></div>
             </div>
             
-            <p style="font-size:0.85rem; margin:12px 0 15px 0; color:var(--text-light); font-weight: 600; line-height: 1.4;">Scan the QR code and pay the exact amount. Once done, copy your 12-digit UTR/Reference No. and paste it below.</p>
+            <p style="font-size:0.9rem; margin:15px 0 20px 0; color:var(--text-light); font-weight: 600; line-height: 1.5;">Scan the QR code and pay the exact amount. Once done, copy your 12-digit UTR/Reference No. and paste it below.</p>
             
-            <div class="input-group" style="position: relative; text-align: left; margin-bottom: 20px;">
-                <label style="font-weight: 700; font-size: 0.85rem; color: var(--text-main); margin-bottom: 6px;">UTR / Reference No (12 Digit)</label>
-                <input type="text" inputmode="numeric" id="newDepUtr" placeholder="Enter UTR here" style="padding-right: 75px; font-weight: 700; font-size: 0.95rem; letter-spacing: 1px; padding-top: 12px; padding-bottom: 12px;">
+            <div class="input-group" style="position: relative; text-align: left; margin-bottom: 25px;">
+                <label style="font-weight: 800; font-size: 0.9rem; color: var(--text-main); margin-bottom: 8px;">UTR / Reference No (12 Digit)</label>
+                <input type="text" inputmode="numeric" id="newDepUtr" placeholder="Enter 12-Digit UTR here" style="padding-right: 85px; font-weight: 800; font-size: 1.05rem; letter-spacing: 1px; padding-top: 14px; padding-bottom: 14px;">
                 <button class="utr-paste-btn" onclick="pasteUtr()">Paste</button>
             </div>
             
-            <button class="btn" onclick="submitNewDeposit()" style="font-size: 1.05rem; padding: 12px;">Submit</button>
+            <button class="btn" onclick="submitNewDeposit()" style="font-size: 1.1rem; padding: 14px;">Submit Payment</button>
         </div>
     </div>
 
     <!-- WITHDRAWAL MODAL -->
     <div class="form-modal" id="withdrawForm" style="text-align: center;">
         <div class="close-form" onclick="closeForm('withdrawForm')"><i class="fas fa-times"></i></div>
-        <h3 style="margin-bottom: 12px; color:var(--text-main); font-size:1.3rem; font-weight: 700;">Withdraw Funds</h3>
-        <div style="background: white; padding: 20px 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1.5px solid #eee; margin-bottom: 15px;">
-            <p style="color: var(--text-light); font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Total Withdrawal</p>
-            <h2 id="modalTotalWithdraw" style="color: var(--primary); font-size: 1.8rem; margin-bottom: 20px; font-weight: 800;">₹0.00</h2>
+        <h3 style="margin-bottom: 15px; color:var(--text-main); font-size:1.4rem; font-weight: 800;">Withdraw Funds</h3>
+        <div style="background: white; padding: 25px 20px; border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border-color); margin-bottom: 20px;">
+            <p style="color: var(--text-light); font-weight: 600; font-size: 0.9rem; margin-bottom: 6px;">Total Withdrawal</p>
+            <h2 id="modalTotalWithdraw" style="color: var(--primary); font-size: 2rem; margin-bottom: 25px; font-weight: 800;">₹0.00</h2>
             <div class="input-group" style="margin-bottom: 0;">
-                <label style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 8px;">Enter Withdrawal Amount (₹)</label>
-                <input type="number" id="withAmount" placeholder="₹0" style="text-align: center; font-size: 1.5rem; font-weight: 800; color: #e74c3c; padding: 10px; border-radius: 12px; background: rgba(231, 76, 60, 0.05); border: 2px solid #e74c3c; box-shadow: 0 2px 8px rgba(231, 76, 60, 0.1);">
+                <label style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 10px;">Enter Withdrawal Amount (₹)</label>
+                <input type="number" id="withAmount" placeholder="₹0" style="text-align: center; font-size: 1.8rem; font-weight: 800; color: #e74c3c; padding: 12px; border-radius: 14px; background: rgba(231, 76, 60, 0.05); border: 2px solid #e74c3c; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.1);">
             </div>
         </div>
-        <button class="btn" onclick="submitWithdrawal()" style="font-size: 1.05rem; padding: 12px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0, 168, 107, 0.2);">Submit Request</button>
+        <button class="btn" onclick="submitWithdrawal()" style="font-size: 1.1rem; padding: 14px; border-radius: 12px;">Submit Request</button>
     </div>
 
     <!-- KYC MODAL -->
     <div class="form-modal" id="kycForm">
         <div class="close-form" onclick="closeForm('kycForm')"><i class="fas fa-times"></i></div>
-        <h3 style="margin-bottom: 15px; color:var(--text-main); font-size:1.3rem;">Bank/UPI KYC</h3>
+        <h3 style="margin-bottom: 20px; color:var(--text-main); font-size:1.4rem; font-weight: 800;">Bank/UPI KYC</h3>
         <div class="input-group"><label>Bank Name</label><input type="text" id="kycBank" placeholder="e.g. SBI, HDFC"></div>
         <div class="input-group"><label>Account Number</label><input type="number" id="kycAccount" placeholder="Enter Account Number"></div>
         <div class="input-group"><label>IFSC Code</label><input type="text" id="kycIfsc" placeholder="Enter IFSC"></div>
         <div class="input-group"><label>UPI ID</label><input type="text" id="kycUpi" placeholder="e.g. name@upi"></div>
-        <button class="btn" onclick="submitKyc()" style="margin-top: 10px;">Submit KYC</button>
+        <button class="btn" onclick="submitKyc()" style="margin-top: 15px; padding: 14px; font-size: 1.05rem;">Submit KYC</button>
     </div>
 
     <!-- BOTTOM NAVIGATION -->
     <div class="bottom-nav" id="bottomNav" style="display: none;">
-        <div class="nav-item active" onclick="navTab('pageHome', this, 'Dashboard')"><i class="fas fa-home"></i>Home</div>
-        <div class="nav-item" onclick="navTab('pageRefer', this, 'Refer')"><i class="fas fa-users"></i>Refer</div>
-        <div class="nav-item" onclick="navTab('pageHistory', this, 'All History')"><i class="fas fa-list-alt"></i>History</div>
-        <div class="nav-item" onclick="navTab('pageManage', this, 'Manage')"><i class="fas fa-user-cog"></i>Manage</div>
+        <div class="nav-item active" onclick="navTab('pageHome', this)"><i class="fas fa-home"></i>Home</div>
+        <div class="nav-item" onclick="navTab('pageRefer', this)"><i class="fas fa-users"></i>Refer</div>
+        <div class="nav-item" onclick="navTab('pageHistory', this)"><i class="fas fa-list-alt"></i>History</div>
+        <div class="nav-item" onclick="navTab('pageManage', this)"><i class="fas fa-user-cog"></i>Manage</div>
     </div>
 
     <script>
@@ -426,7 +451,11 @@
         let lastDataHash = ""; 
         
         let lastTabId = 'pageHome';
-        let lastTabTitle = 'Dashboard';
+
+        // Get initials for DP Profile
+        function getInitials(name) {
+            return name && name !== "undefined" ? name.charAt(0).toUpperCase() : "U";
+        }
 
         // PWA Logic
         let deferredPrompt;
@@ -452,7 +481,7 @@
             const manifest = {
                 name: "Cashgain", short_name: "Cashgain",
                 start_url: window.location.href.split('?')[0], 
-                display: "standalone", background_color: "#f4f6f9", theme_color: "#00a86b",
+                display: "standalone", background_color: "#ffffff", theme_color: "#00a86b",
                 icons: [
                     { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
                     { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
@@ -508,7 +537,7 @@
                 loadDashboard();
             } else if (refCode) {
                 document.getElementById('regReferral').value = refCode;
-                switchPage('pageRegister', 'Register');
+                switchPage('pageRegister');
             }
         };
 
@@ -527,23 +556,20 @@
         }
         function closeAlert() { document.getElementById('alertModal').style.display = 'none'; }
 
-        function switchPage(pageId, title = "Login") {
+        function switchPage(pageId) {
             window.scrollTo(0, 0); 
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
-            document.getElementById('appBarTitle').innerText = title;
         }
 
-        function navTab(pageId, elm, title, filterType = 'all') {
+        function navTab(pageId, elm, filterType = 'all') {
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             if(elm) elm.classList.add('active');
             
             lastTabId = pageId;
-            lastTabTitle = title;
-            document.getElementById('backBtn').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'flex';
             
-            switchPage(pageId, title);
+            switchPage(pageId);
             
             if(pageId === 'pageHistory') {
                 let btns = document.querySelectorAll('.history-filters .btn');
@@ -649,22 +675,15 @@
 
                     if(!isSilent) {
                         document.getElementById('bottomNav').style.display = 'flex';
-                        document.getElementById('backBtn').style.display = 'none';
-                        lastTabId = 'pageHome'; lastTabTitle = 'Dashboard';
-                        switchPage('pageHome', 'Dashboard');
+                        lastTabId = 'pageHome';
+                        switchPage('pageHome');
                     }
 
                     if(res.userName && res.userName !== "") { currentUserName = res.userName; localStorage.setItem("fintech_name", currentUserName); }
                     
-                    // Update Profile info across all cards
-                    document.getElementById('profName').innerText = currentUserName; 
-                    document.getElementById('profId').innerText = currentUser;
-                    
-                    if(document.getElementById('profNameHist')) document.getElementById('profNameHist').innerText = currentUserName;
-                    if(document.getElementById('profIdHist')) document.getElementById('profIdHist').innerText = currentUser;
-                    
-                    if(document.getElementById('profNameHome')) document.getElementById('profNameHome').innerText = currentUserName;
-                    if(document.getElementById('profIdHome')) document.getElementById('profIdHome').innerText = currentUser;
+                    // Update Profile info across dynamic header
+                    document.getElementById('topNameHome').innerText = currentUserName;
+                    document.getElementById('topDpHome').innerText = getInitials(currentUserName);
 
                     if(res.settings && res.settings['Global Notification Pop-up']) {
                         let popupMsg = String(res.settings['Global Notification Pop-up']);
@@ -686,7 +705,7 @@
                             let rem = e.remark && String(e.remark).trim() !== "" ? String(e.remark) : "Earnings Credited";
                             earnHtml += `<div class="history-item"><div class="history-info"><h4>${rem}</h4><p>${e.date || ''}</p></div><div class="history-amount">+${formatINR(e.amount)}</div></div>`; 
                         });
-                        if(allEarnings.length > 3) earnHtml += `<button class="btn" style="background:var(--secondary); margin-top:8px; font-size:0.9rem; padding: 10px; font-weight:600; box-shadow:none;" onclick="navTab('pageHistory', document.querySelectorAll('.nav-item')[2], 'All History', 'earnings')">Show More Recent Earnings</button>`;
+                        if(allEarnings.length > 3) earnHtml += `<button class="btn" style="background:#f4f6f9; color: var(--text-main); margin-top:8px; font-size:0.95rem; padding: 12px; font-weight:700; box-shadow:none; border: 1px solid var(--border-color);" onclick="navTab('pageHistory', document.querySelectorAll('.nav-item')[2], 'earnings')">Show More Earnings</button>`;
                     }
                     document.getElementById('homeRecentEarnings').innerHTML = earnHtml;
 
@@ -721,10 +740,8 @@
 
         function openDepositPage() {
             document.getElementById('bottomNav').style.display = 'none';
-            document.getElementById('backBtn').style.display = 'block';
-            document.getElementById('backBtn').onclick = () => { goBackToMain(); };
             document.getElementById('newDepAmount').value = ""; // Reset
-            switchPage('pageDeposit', 'Deposit');
+            switchPage('pageDeposit');
         }
 
         function goToScanPay() {
@@ -733,20 +750,13 @@
             
             document.getElementById('displayPayAmount').innerText = formatINR(amt);
             updateNewDepositQR(amt);
-            
-            document.getElementById('backBtn').onclick = () => { 
-                // Go back to the deposit amount entry page
-                document.getElementById('backBtn').onclick = () => { goBackToMain(); };
-                switchPage('pageDeposit', 'Deposit'); 
-            };
             document.getElementById('newDepUtr').value = ""; // Reset
-            switchPage('pageScanPay', 'Scan & Pay');
+            switchPage('pageScanPay');
         }
 
         function goBackToMain() {
-            document.getElementById('backBtn').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'flex';
-            switchPage(lastTabId, lastTabTitle);
+            switchPage(lastTabId);
         }
 
         function updateNewDepositQR(amount) {
@@ -782,9 +792,9 @@
                 let d = new Date();
                 let dtStr = d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
                 
-                let successHtml = `<br><div style="text-align:left; background:#f4f6f9; padding:10px; border-radius:12px; margin-top:12px; font-size:0.85rem; border:1px solid #ddd; color:var(--text-main);">
-                    <div style="margin-bottom:4px;"><b>Amount:</b> <span style="color:var(--primary); font-weight:bold;">${formatINR(amt)}</span></div>
-                    <div style="margin-bottom:4px;"><b>UTR No:</b> <span style="letter-spacing:1px;">${utr}</span></div>
+                let successHtml = `<br><div style="text-align:left; background:#fafafa; padding:15px; border-radius:12px; margin-top:15px; font-size:0.9rem; border:1px solid #eee; color:var(--text-main);">
+                    <div style="margin-bottom:6px;"><b>Amount:</b> <span style="color:var(--primary); font-weight:bold;">${formatINR(amt)}</span></div>
+                    <div style="margin-bottom:6px;"><b>UTR No:</b> <span style="letter-spacing:1px;">${utr}</span></div>
                     <div><b>Date & Time:</b> ${dtStr}</div>
                 </div>`;
                 
@@ -824,7 +834,7 @@
                 dataArr = [...ern, ...ref];
             }
             dataArr.sort((a,b) => parseDateString(b.date) - parseDateString(a.date));
-            let html = dataArr.length == 0 ? "<p style='text-align:center; padding:20px; color:#999; font-size:1rem;'>No Records Found!</p>" : "";
+            let html = dataArr.length == 0 ? "<p style='text-align:center; padding:30px; color:#aaa; font-size:1.1rem; font-weight:600;'>No Records Found!</p>" : "";
             
             dataArr.forEach(item => {
                 let statusColor = item.status == "Pending" ? "pending" : (item._t == "Withdrawal" ? "withdraw" : "");
@@ -836,6 +846,7 @@
             document.getElementById('mainHistoryList').innerHTML = html;
         }
 
+        // Updated Submit Withdrawal Function (Decreases Both Balances Locally)
         function submitWithdrawal() {
             if (userDataCache && userDataCache.settings && userDataCache.settings['Withdrawal'] && String(userDataCache.settings['Withdrawal']).toLowerCase() === 'off') {
                 closeForm('withdrawForm');
@@ -847,8 +858,15 @@
 
             closeForm('withdrawForm');
             apiCall('submitWithdrawal', { uid: currentUser, amount: amt }, function(res) {
+                // Update Local UI Data immediately
                 userDataCache.balances.totalBalance -= amt;
+                userDataCache.balances.totalDeposit -= amt; 
+                if(userDataCache.balances.totalDeposit < 0) userDataCache.balances.totalDeposit = 0; // Prevent negative values locally
+
+                // Refresh UI Elements
                 document.getElementById('homeBalance').innerText = formatINR(userDataCache.balances.totalBalance);
+                document.getElementById('homeDep').innerText = formatINR(userDataCache.balances.totalDeposit);
+                
                 customAlert("Pending", "Withdrawal Request Submitted. Balance Deducted.", true, "fas fa-clock");
                 document.getElementById('withAmount').value = "";
                 loadDashboard(false); 
@@ -877,9 +895,8 @@
             currentUser = null; currentUserName = "User"; userDataCache = null; lastDataHash = "";
             localStorage.removeItem("fintech_uid"); localStorage.removeItem("fintech_name"); sessionStorage.removeItem("notif_shown");
             document.getElementById('bottomNav').style.display = 'none';
-            document.getElementById('backBtn').style.display = 'none';
             document.getElementById('loginId').value = ""; document.getElementById('loginPass').value = "";
-            switchPage('pageLogin', 'Login');
+            switchPage('pageLogin');
         }
 
         setInterval(() => { if(currentUser && document.visibilityState === 'visible') { loadDashboard(true); } }, 2500);
