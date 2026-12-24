@@ -2,214 +2,546 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <!-- PWA / Mobile App Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#00a86b">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cashgain">
     <title>Cashgain</title>
+    <link rel="manifest" href="./manifest.json" id="manifestLink">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2300a86b'/%3E%3Cpath d='M48 126L84 90L111 117L150 66' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M120 66H150V96' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='72' cy='60' r='28' fill='%23FFE066' stroke='%23ffffff' stroke-width='8'/%3E%3Ctext x='72' y='73' text-anchor='middle' fill='%230b2e21' font-size='38' font-weight='900' font-family='Arial, sans-serif'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        :root { --primary: #00a86b; --secondary: #008f5a; --bg: #f4f6f9; --card: #ffffff; --text-main: #333; --text-light: #777; }
-        
-        /* Mobile App Base Setup */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { 
-            background-color: var(--bg); 
-            color: var(--text-main); 
-            padding-bottom: 80px; 
-            user-select: none; 
-            -webkit-user-select: none;
-            overscroll-behavior-y: none; 
+        :root {
+            --primary: #00a86b;
+            --secondary: #007d50;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text-main: #111827;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --danger: #dc2626;
         }
-        input, .refer-code, .upi-text { user-select: text; -webkit-user-select: text; }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100dvh;
+            width: 100%;
+            overflow-x: clip;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, .refer-code, .upi-text {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* FULL PAGE SPLASH SCREEN (Logo Top, 4-Dot Loader, Cashgain Bottom) */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            background: #ffffff;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: calc(48px + env(safe-area-inset-top)) 24px calc(44px + env(safe-area-inset-bottom)) 24px;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .splash-top { margin-top: 10vh; display: flex; flex-direction: column; align-items: center; animation: splashPop 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .splash-logo-badge {
+            width: 108px; height: 108px; border-radius: 30px;
+            background: linear-gradient(135deg, #00c47a 0%, #007d50 100%);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 18px 36px rgba(0, 168, 107, 0.32), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+            border: 4px solid #ffffff;
+        }
+        .splash-dots { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px; }
+        .splash-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--primary); animation: dotBounce 1.1s infinite ease-in-out; }
+        .splash-dot:nth-child(2) { animation-delay: 0.16s; background: #00945f; }
+        .splash-dot:nth-child(3) { animation-delay: 0.32s; background: #008454; }
+        .splash-dot:nth-child(4) { animation-delay: 0.48s; background: var(--secondary); }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: translateY(0) scale(0.8); opacity: 0.35; }
+            40% { transform: translateY(-9px) scale(1.15); opacity: 1; }
+        }
+        .splash-bottom { text-align: center; width: 100%; }
+        .splash-brand-name { font-size: 2.2rem; font-weight: 900; color: #0b2e21; letter-spacing: -0.5px; line-height: 1.1; }
+        .splash-brand-name span { color: var(--primary); }
+        .splash-brand-sub { font-size: 0.88rem; font-weight: 600; color: var(--text-light); margin-top: 4px; }
+        @keyframes splashPop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* WIDE BOTTOM-UP INSTALL BANNER */
+        .install-banner {
+            position: fixed; left: 8px; right: 8px;
+            bottom: calc(10px + env(safe-area-inset-bottom));
+            background: #ffffff; border-radius: 20px; padding: 16px 16px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+            border: 1.5px solid #e5e7eb; z-index: 1800;
+            display: none; align-items: center; gap: 14px;
+            animation: slideUpBanner 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .install-banner.with-nav { bottom: calc(74px + env(safe-area-inset-bottom)); }
+        .install-banner.show { display: flex; }
+        @keyframes slideUpBanner { from { transform: translateY(120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .install-banner-icon { width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #00c47a 0%, #007d50 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .install-banner-text { flex: 1; min-width: 0; }
+        .install-banner-text h4 { font-size: 1.02rem; font-weight: 800; color: var(--text-main); margin-bottom: 2px; }
+        .install-banner-text p { font-size: 0.82rem; color: var(--text-light); font-weight: 600; }
+        .install-banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .install-btn { background: var(--primary); color: #ffffff; border: none; padding: 10px 16px; border-radius: 11px; font-size: 0.9rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 168, 107, 0.28); }
+        .install-btn:active { background: var(--secondary); transform: scale(0.95); }
+        .install-close-btn { background: #f3f4f6; color: #4b5563; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
         /* App Bar */
-        .app-bar { 
-            background: var(--primary); 
-            color: white; 
-            padding: 18px 20px; 
-            text-align: center; 
-            font-size: 1.3rem; 
-            font-weight: 600; 
-            box-shadow: 0 2px 10px rgba(0,168,107,0.2); 
-            position: sticky; 
-            top: 0; 
-            z-index: 100;
-            padding-top: max(18px, env(safe-area-inset-top)); 
+        .app-bar { background: var(--primary); color: #ffffff; padding: 0 16px; padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); display: none; align-items: center; justify-content: flex-start; gap: 12px; box-shadow: 0 2px 10px rgba(0, 168, 107, 0.22); position: sticky; top: 0; z-index: 120; }
+        .app-bar.home-only { display: flex; }
+        .hamburger-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .hamburger-btn:active { background: rgba(255, 255, 255, 0.32); transform: scale(0.95); }
+        .header-user-name { font-size: 1.08rem; font-weight: 800; color: #ffffff; letter-spacing: 0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+
+        /* Drawer */
+        .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); display: none; z-index: 1900; }
+        .drawer-backdrop.open { display: block; }
+        .drawer-panel { position: fixed; top: 0; left: -300px; width: 280px; max-width: 82vw; height: 100dvh; background: #ffffff; z-index: 1950; box-shadow: 10px 0 30px rgba(15, 23, 42, 0.2); display: flex; flex-direction: column; transition: left 0.25s ease; padding-top: env(safe-area-inset-top); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+        .drawer-panel.open { left: 0; }
+        .drawer-head { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: #ffffff; padding: 18px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .drawer-user h4 { font-size: 1.05rem; font-weight: 800; }
+        .drawer-user p { font-size: 0.82rem; opacity: 0.92; font-weight: 600; margin-top: 2px; }
+        .drawer-close { width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.22); color: #ffffff; font-size: 1rem; cursor: pointer; }
+        .drawer-list { flex: 1; overflow-y: auto; padding: 12px; }
+        .drawer-item { width: 100%; background: transparent; border: none; padding: 13px 14px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.98rem; font-weight: 700; color: var(--text-main); cursor: pointer; text-align: left; margin-bottom: 4px; }
+        .drawer-item i { width: 22px; text-align: center; color: var(--primary); font-size: 1.08rem; }
+        .drawer-item:active { background: #f3f4f6; }
+        .drawer-item.danger { color: var(--danger); }
+        .drawer-item.danger i { color: var(--danger); }
+
+        /* Brand Logo */
+        .brand-logo-wrap { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; margin-bottom: 22px; }
+        .brand-logo-badge { width: 68px; height: 68px; border-radius: 20px; background: linear-gradient(135deg, #00c47a 0%, #007d50 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(0, 168, 107, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.4); border: 3px solid #ffffff; flex-shrink: 0; }
+        .brand-logo-text { display: flex; flex-direction: column; align-items: flex-start; }
+        .brand-name { font-size: 1.85rem; font-weight: 900; color: #0b2e21; letter-spacing: -0.5px; line-height: 1.1; }
+        .brand-name span { color: var(--primary); }
+        .brand-tagline { font-size: 0.86rem; font-weight: 600; color: var(--text-light); margin-top: 3px; }
+
+        /* Auth & Pages */
+        .auth-page { display: none; min-height: 100dvh; background: #ffffff; padding: calc(22px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom)) 18px; flex-direction: column; justify-content: space-between; animation: slideInRight 0.2s ease-out forwards; }
+        .auth-page.active { display: flex; }
+        .auth-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; min-height: 36px; }
+        .auth-back-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: var(--text-main); padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .page { display: none; padding: 14px 14px 156px 14px; min-height: calc(100dvh - 76px); animation: slideInRight 0.18s ease-out forwards; }
+        .page.active { display: block; }
+        .full-flow-page { display: none; min-height: 100dvh; background: var(--bg); padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)) 16px; flex-direction: column; justify-content: space-between; animation: slideInRight 0.2s ease-out forwards; }
+        .full-flow-page.active { display: flex; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+
+        .auth-top-content { max-width: 460px; width: 100%; margin: 0 auto; text-align: left; }
+        .step-indicator { display: flex; gap: 6px; margin-bottom: 18px; }
+        .step-dot { height: 5px; flex: 1; background: #e5e7eb; border-radius: 10px; }
+        .step-dot.active { background: var(--primary); }
+        .step-heading { font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; text-align: left; }
+        .step-subtext { font-size: 0.95rem; color: var(--text-light); margin-bottom: 20px; line-height: 1.45; text-align: left; }
+        .auth-bottom-actions { max-width: 460px; width: 100%; margin: 20px auto 0 auto; }
+
+        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 7px; font-size: 0.9rem; color: var(--text-main); font-weight: 700; text-align: left; }
+        .input-group input { width: 100%; padding: 14px 15px; border: 1.5px solid #d1d5db; border-radius: 13px; font-size: 1.02rem; font-weight: 600; color: var(--text-main); outline: none; background: #ffffff; text-align: left; }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 168, 107, 0.14); }
+        .input-with-icon { position: relative; }
+        .input-with-icon input { padding-right: 46px; }
+        .eye-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 1.1rem; cursor: pointer; padding: 6px; }
+
+        .btn { width: 100%; padding: 14px 16px; background: var(--primary); color: #ffffff; border: none; border-radius: 13px; font-size: 1.02rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 168, 107, 0.24); display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+        .btn:active { background: var(--secondary); transform: scale(0.98); }
+        .btn-danger { background: var(--danger); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24); }
+        .btn-muted { background: #e5e7eb; color: var(--text-main); box-shadow: none; }
+        .btn-whatsapp { background: #16a34a; color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
+
+        .toggle-link { text-align: center; margin-top: 14px; color: var(--primary); cursor: pointer; font-size: 0.94rem; font-weight: 700; padding: 6px; }
+        .forgot-link { text-align: right; margin-top: -4px; margin-bottom: 12px; color: var(--primary); cursor: pointer; font-size: 0.9rem; font-weight: 700; }
+
+        .balance-card { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 18px; padding: 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 8px 22px rgba(0, 168, 107, 0.24); position: relative; overflow: hidden; }
+        .balance-card::after { content: ''; position: absolute; top: -50%; right: -18%; width: 175px; height: 175px; background: rgba(255, 255, 255, 0.11); border-radius: 50%; }
+        .balance-header { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+        .balance-header h3 { font-weight: 600; font-size: 0.98rem; opacity: 0.95; }
+        .refresh-btn { background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.32); color: #ffffff; padding: 6px 11px; border-radius: 9px; cursor: pointer; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+        .balance-card h1 { font-size: 2.35rem; margin: 6px 0 12px 0; font-weight: 800; position: relative; z-index: 2; }
+        .stats-row { display: flex; justify-content: space-between; margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.24); padding-top: 12px; position: relative; z-index: 2; }
+        .stat-box { text-align: center; width: 49%; }
+        .stat-box span { font-size: 0.84rem; opacity: 0.92; font-weight: 600; }
+        .stat-box h4 { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+
+        .action-buttons-row { display: flex; gap: 12px; margin-bottom: 18px; }
+        .action-btn { flex: 1; padding: 13px; border-radius: 14px; font-size: 0.98rem; font-weight: 700; border: none; color: #ffffff; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; }
+        .action-btn:active { transform: scale(0.97); }
+        .action-btn.deposit { background: linear-gradient(135deg, #00a86b 0%, #007d50 100%); box-shadow: 0 5px 14px rgba(0, 168, 107, 0.28); }
+        .action-btn.withdraw { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); box-shadow: 0 5px 14px rgba(15, 23, 42, 0.24); }
+
+        .section-title { font-size: 1.06rem; margin-bottom: 10px; color: var(--text-main); font-weight: 800; }
+        .history-item { background: var(--card); padding: 14px 15px; border-radius: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); border: 1px solid var(--border); border-left: 4px solid var(--primary); gap: 10px; }
+        .history-item.withdraw { border-left-color: var(--danger); }
+        .history-item.pending { border-left-color: #d97706; }
+        .history-info { flex: 1; min-width: 0; }
+        .history-info h4 { font-size: 0.98rem; color: var(--text-main); font-weight: 700; margin-bottom: 3px; }
+        .history-info p { font-size: 0.82rem; color: var(--text-light); font-weight: 500; word-wrap: break-word; }
+        .history-amount { font-weight: 800; font-size: 1.1rem; color: var(--primary); white-space: nowrap; text-align: right; }
+        .withdraw .history-amount { color: var(--danger); }
+
+        .show-more-link {
+            display: block;
+            text-align: center;
+            color: var(--primary);
+            font-size: 0.94rem;
+            font-weight: 800;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 10px;
+            padding: 6px 2px;
         }
 
-        /* Page Transitions */
-        .page { display: none; padding: 15px; animation: fadeIn 0.3s ease-out forwards; }
-        .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .wa-btn { background-color: #16a34a; color: #ffffff; border: none; padding: 6px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .profile-card { background: var(--card); padding: 15px; border-radius: 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); }
+        .profile-avatar { width: 48px; height: 48px; background: rgba(0, 168, 107, 0.12); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+        .profile-details h2 { font-size: 1.12rem; font-weight: 800; }
+        .profile-details p { font-size: 0.86rem; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+        .manage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .manage-card { background: var(--card); padding: 18px 12px; text-align: center; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); cursor: pointer; }
+        .manage-card:active { transform: scale(0.97); }
+        .manage-card i { font-size: 1.75rem; color: var(--primary); margin-bottom: 8px; display: block; }
+        .manage-card h4 { font-size: 0.96rem; font-weight: 700; color: var(--text-main); }
 
-        /* Form Controls */
-        .auth-container { max-width: 400px; margin: 30px auto; background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.04); }
-        .input-group { margin-bottom: 18px; }
-        .input-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
-        .input-group input { width: 100%; padding: 14px; border: 1.5px solid #eee; border-radius: 12px; font-size: 1rem; outline: none; background: #fafafa; transition: 0.2s; }
-        .input-group input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(0,168,107,0.1); }
-        
-        /* Buttons */
-        .btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 10px rgba(0,168,107,0.2); }
-        .btn:active { background: var(--secondary); transform: scale(0.96); box-shadow: 0 2px 5px rgba(0,168,107,0.2); }
-        .toggle-link { text-align: center; margin-top: 18px; color: var(--primary); cursor: pointer; font-size: 0.95rem; font-weight: bold; padding: 10px;}
-        .forgot-link { text-align: right; margin-top: -10px; margin-bottom: 15px; color: var(--primary); cursor: pointer; font-size: 0.85rem; font-weight: 600; padding: 5px;}
+        .refer-box { background: var(--card); padding: 18px 16px; border-radius: 16px; text-align: center; margin-bottom: 12px; border: 1px solid var(--border); }
+        .refer-box h3 { font-size: 1rem; font-weight: 700; }
+        .refer-code { font-size: 1.75rem; font-weight: 900; color: var(--primary); letter-spacing: 3px; margin: 12px 0; border: 2px dashed rgba(0, 168, 107, 0.45); padding: 12px; border-radius: 13px; background: rgba(0, 168, 107, 0.05); }
 
-        /* Modern Dashboard Cards */
-        .balance-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; padding: 25px; color: white; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0, 168, 107, 0.25); position: relative; overflow: hidden; }
-        .balance-card::after { content: ''; position: absolute; top: -50%; right: -20%; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; }
-        
-        .balance-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; position: relative; z-index: 2;}
-        .balance-header h3 { font-weight: 500; font-size: 1.05rem; opacity: 0.9; margin: 0; }
-        .refresh-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; display: flex; align-items: center; gap: 5px;}
-        .refresh-btn:active { background: rgba(255,255,255,0.4); transform: scale(0.95);}
-        .refresh-btn i { font-size: 0.8rem; }
-        
-        .balance-card h1 { font-size: 2.6rem; margin: 5px 0 15px 0; font-weight: 700; position: relative; z-index: 2;}
-        .stats-row { display: flex; justify-content: space-between; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; position: relative; z-index: 2;}
-        .stat-box { text-align: center; width: 48%; }
-        .stat-box span { font-size: 0.85rem; opacity: 0.9; }
-        .stat-box h4 { font-size: 1.2rem; font-weight: 600; margin-top: 4px;}
+        .sticky-history { position: sticky; top: 0; background-color: var(--bg); z-index: 95; margin: -14px -14px 12px -14px; padding: 12px 14px 10px 14px; padding-top: calc(12px + env(safe-area-inset-top)); border-bottom: 1px solid var(--border); }
+        .history-filters { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .history-filters::-webkit-scrollbar { display: none; }
+        .history-filters .btn { width: auto; flex: 1 0 auto; padding: 9px 14px; font-size: 0.88rem; background: #ffffff; color: var(--text-main); border: 1.5px solid var(--border); border-radius: 24px; box-shadow: none; }
+        .history-filters .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
-        /* Action Buttons */
-        .action-buttons-row { display: flex; gap: 15px; margin-bottom: 25px; }
-        .action-btn { flex: 1; padding: 14px; border-radius: 16px; font-size: 1rem; font-weight: bold; border: none; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
-        .action-btn:active { transform: scale(0.95); }
-        .action-btn.deposit { background: var(--primary); }
-        .action-btn.withdraw { background: #2c3e50; }
-
-        /* Section Titles & Lists */
-        .section-title { font-size: 1.15rem; margin-bottom: 15px; color: var(--text-main); font-weight: 700; }
-        .history-item { background: var(--card); padding: 16px; border-radius: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border-left: 4px solid var(--primary); gap: 10px; }
-        .history-item.withdraw { border-left-color: #e74c3c; }
-        .history-item.pending { border-left-color: #f39c12; }
-        .history-info { flex: 1; min-width: 0; } 
-        .history-info h4 { font-size: 1.05rem; color: var(--text-main); font-weight: 600; margin-bottom: 3px; }
-        .history-info p { font-size: 0.85rem; color: var(--text-light); word-wrap: break-word; margin-bottom: 5px; } 
-        .history-amount { font-weight: bold; font-size: 1.2rem; color: var(--primary); white-space: nowrap; text-align: right; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;} 
-        .withdraw .history-amount { color: #e74c3c; }
-        
-        /* WhatsApp Button Customizer */
-        .wa-btn { background-color: #25D366; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; margin-top: 5px;}
-        .wa-btn:active { transform: scale(0.95); }
-
-        /* Bottom Navigation */
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 100; border-top-left-radius: 20px; border-top-right-radius: 20px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-        .nav-item { text-align: center; color: #a0a0a0; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); flex: 1; padding: 5px 0;}
-        .nav-item i { font-size: 1.5rem; display: block; margin-bottom: 5px; transition: transform 0.2s; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #ffffff; display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08); border-top: 1px solid var(--border); z-index: 120; border-top-left-radius: 18px; border-top-right-radius: 18px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+        .nav-item { text-align: center; color: #6b7280; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex: 1; padding: 4px 0; }
+        .nav-item i { font-size: 1.32rem; display: block; margin-bottom: 3px; }
         .nav-item.active { color: var(--primary); }
-        .nav-item.active i { transform: translateY(-3px); }
 
-        /* User Profile Card */
-        .profile-card { background: var(--card); padding: 20px; border-radius: 20px; display: flex; align-items: center; gap: 15px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border: 1.5px solid #eee;}
-        .profile-avatar { width: 60px; height: 60px; background: rgba(0,168,107,0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-        .profile-details { flex: 1; }
-        .profile-details h2 { font-size: 1.2rem; color: var(--text-main); margin-bottom: 4px; }
-        .profile-details p { font-size: 0.9rem; color: var(--text-light); font-weight: 500;}
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(2px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-box { background: #ffffff; padding: 24px 20px; border-radius: 20px; width: 88%; max-width: 345px; text-align: center; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.2); }
+        .modal-box i.icon { font-size: 3rem; color: var(--primary); margin-bottom: 10px; }
+        .modal-title { font-size: 1.26rem; font-weight: 800; margin-bottom: 6px; }
+        .modal-desc { font-size: 0.94rem; color: var(--text-light); margin-bottom: 16px; line-height: 1.5; word-wrap: break-word; }
+        .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+        .modal-actions.row { flex-direction: row; }
 
-        /* Manage Grid */
-        .manage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .manage-card { background: var(--card); padding: 25px 15px; text-align: center; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.2s;}
-        .manage-card:active { transform: scale(0.95); }
-        .manage-card i { font-size: 2.2rem; color: var(--primary); margin-bottom: 12px; display: block;}
-        .manage-card h4 { font-size: 1rem; color: var(--text-main); font-weight: 600; }
+        .form-modal { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px 18px 28px 18px; z-index: 1500; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.16); max-height: 88dvh; overflow-y: auto; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+        .form-modal::before { content: ''; display: block; width: 44px; height: 5px; background: #d1d5db; border-radius: 10px; margin: 0 auto 16px auto; }
+        .close-form { position: absolute; right: 18px; top: 18px; font-size: 1.15rem; color: #374151; cursor: pointer; background: #f3f4f6; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
 
-        /* Refer Box */
-        .refer-box { background: var(--card); padding: 25px; border-radius: 20px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
-        .refer-code { font-size: 2rem; font-weight: bold; color: var(--primary); letter-spacing: 3px; margin: 20px 0; border: 2px dashed rgba(0,168,107,0.3); padding: 15px; border-radius: 15px; background: rgba(0,168,107,0.03); }
-
-        /* Alert Modal */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 2000; }
-        .modal-box { background: white; padding: 30px; border-radius: 24px; width: 85%; max-width: 320px; text-align: center; animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
-        .modal-box i.icon { font-size: 3.5rem; color: var(--primary); margin-bottom: 15px; }
-        .modal-title { font-size: 1.4rem; font-weight: bold; margin-bottom: 10px; color: var(--text-main); }
-        .modal-desc { font-size: 0.95rem; color: var(--text-light); margin-bottom: 25px; line-height: 1.5; word-wrap: break-word;}
-        .modal-btn { background: var(--primary); color: white; padding: 10px 20px; border: none; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
-        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        /* Bottom Sheet Modal */
-        .form-modal { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-radius: 30px 30px 0 0; padding: 25px 20px; z-index: 1500; box-shadow: 0 -10px 25px rgba(0,0,0,0.1); animation: slideUp 0.3s cubic-bezier(0.1, 0.8, 0.3, 1); height: 85vh; overflow-y: auto; padding-bottom: max(25px, env(safe-area-inset-bottom));}
-        .form-modal::before { content: ''; display: block; width: 50px; height: 5px; background: #e0e0e0; border-radius: 10px; margin: 0 auto 25px auto; }
-        .close-form { position: absolute; right: 25px; top: 25px; font-size: 1.5rem; color: #aaa; cursor: pointer; background: #f4f6f9; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-        /* Loader */
-        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); display: none; justify-content: center; align-items: center; z-index: 3000; }
-        .spinner { border: 4px solid #eee; border-top: 4px solid var(--primary); border-radius: 50%; width: 45px; height: 45px; animation: spin 0.8s linear infinite; }
+        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.92); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .spinner { border: 4px solid #e5e7eb; border-top: 4px solid var(--primary); border-radius: 50%; width: 42px; height: 42px; animation: spin 0.8s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* Sticky History Header */
-        .sticky-history { position: -webkit-sticky; position: sticky; top: 56px; background-color: var(--bg); z-index: 95; margin: -15px -15px 10px -15px; padding: 15px 15px 5px 15px; }
-        @supports (padding-top: env(safe-area-inset-top)) { .sticky-history { top: calc(56px + env(safe-area-inset-top)); } }
+        .qr-card { background: #ffffff; padding: 18px; border-radius: 16px; border: 1.5px solid var(--border); text-align: center; margin-bottom: 16px; }
+        .qr-card img { max-width: 195px; border-radius: 12px; padding: 8px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .upi-text { font-size: 1.02rem; font-weight: 800; color: var(--primary); margin-top: 10px; }
+        .amount-pill { display: inline-block; background: rgba(0, 168, 107, 0.12); color: var(--secondary); font-weight: 800; font-size: 1.15rem; padding: 6px 14px; border-radius: 999px; margin-bottom: 12px; }
 
-        /* History Navigation Filters */
-        .history-filters { display:flex; gap:10px; overflow-x:auto; padding-bottom:5px; margin-bottom:5px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-        .history-filters::-webkit-scrollbar { display: none; }
-        .history-filters .btn { width: auto; flex: 1 0 auto; margin: 0; padding: 12px 18px; font-size: 0.9rem; background: var(--card); color: var(--text-main); border: 1.5px solid #eee; border-radius: 30px; white-space: nowrap; box-shadow: none; font-weight: 600;}
-        .history-filters .btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(0,168,107,0.2); }
+        .withdraw-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .withdraw-stat-card { background: #ffffff; border-radius: 16px; padding: 16px 14px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); text-align: left; }
+        .withdraw-stat-card span { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-light); margin-bottom: 6px; }
+        .withdraw-stat-card h2 { font-size: 1.38rem; font-weight: 900; }
+        .withdraw-stat-card.available h2 { color: var(--primary); }
+        .withdraw-stat-card.total-withdrawn h2 { color: var(--danger); }
 
-        .qr-container { text-align: center; margin-bottom: 20px; background: #fafafa; padding: 15px; border-radius: 15px;}
-        .qr-container img { max-width: 180px; border-radius: 10px; padding: 10px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05);}
-        .upi-text { font-size: 1.1rem; font-weight: bold; color: var(--primary); margin-top: 12px; letter-spacing: 1px;}
+        .withdraw-input-card { background: #ffffff; border: none; border-radius: 16px; padding: 18px 16px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); margin-bottom: 16px; text-align: left; }
+        .withdraw-input-card label { display: block; font-size: 0.9rem; font-weight: 800; color: #111827; margin-bottom: 10px; text-align: left; }
+        .withdraw-input-card input { width: 100%; padding: 14px 15px; border: none; border-radius: 12px; font-size: 1.5rem; font-weight: 900; color: #111827; background: #f3f4f6; text-align: left; outline: none; }
+        .withdraw-input-card input::placeholder { color: #111827; opacity: 0.45; }
+        .withdraw-input-card input:focus { background: #e5e7eb; box-shadow: none; }
     </style>
 </head>
 <body>
 
-    <div class="app-bar" id="appBarTitle">Login</div>
+    <!-- FULL PAGE SPLASH SCREEN (Logo Top, 4-Dot Loader, Cashgain Bottom) -->
+    <div id="splashScreen">
+        <div class="splash-top">
+            <div class="splash-logo-badge">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 42L28 30L37 39L50 22" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M40 22H50V32" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="24" cy="20" r="10" fill="#FFE066" stroke="#FFFFFF" stroke-width="3"/>
+                    <text x="24" y="25" text-anchor="middle" fill="#0b2e21" font-size="14" font-weight="900" font-family="Arial, sans-serif">₹</text>
+                </svg>
+            </div>
+        </div>
+        <div class="splash-bottom">
+            <div class="splash-dots" aria-label="Loading">
+                <span class="splash-dot"></span>
+                <span class="splash-dot"></span>
+                <span class="splash-dot"></span>
+                <span class="splash-dot"></span>
+            </div>
+            <div class="splash-brand-name">Cash<span>gain</span></div>
+            <div class="splash-brand-sub">Secure Daily Rewards & Earnings</div>
+        </div>
+    </div>
+
+    <!-- WIDE BOTTOM-UP INSTALL BANNER -->
+    <div id="installBanner" class="install-banner">
+        <div class="install-banner-icon">
+            <svg width="30" height="30" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 42L28 30L37 39L50 22" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M40 22H50V32" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="24" cy="20" r="10" fill="#FFE066" stroke="#FFFFFF" stroke-width="3"/>
+                <text x="24" y="25" text-anchor="middle" fill="#0b2e21" font-size="14" font-weight="900" font-family="Arial, sans-serif">₹</text>
+            </svg>
+        </div>
+        <div class="install-banner-text">
+            <h4>Install Cashgain App</h4>
+            <p>Fast access & smooth mobile experience</p>
+        </div>
+        <div class="install-banner-actions">
+            <button class="install-btn" id="installAppBtn" onclick="triggerInstallApp()">Install</button>
+            <button class="install-close-btn" onclick="dismissInstallBanner()" aria-label="Close"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+    <!-- TOP APP BAR: ONLY ON HOME PAGE -->
+    <div class="app-bar" id="mainAppBar">
+        <button class="hamburger-btn" onclick="openDrawer()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span class="header-user-name" id="headerProfName" onclick="navTab('pageManage', document.querySelectorAll('.nav-item')[3], 'Manage')">User</span>
+    </div>
+
+    <!-- HAMBURGER DRAWER (LEFT) -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer-panel" id="drawerPanel">
+        <div class="drawer-head">
+            <div class="drawer-user">
+                <h4 id="drawerName">User</h4>
+                <p>ID: <span id="drawerId">---</span></p>
+            </div>
+            <button class="drawer-close" onclick="closeDrawer()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="drawer-list">
+            <button class="drawer-item" onclick="closeDrawer(); navTab('pageHome', document.querySelectorAll('.nav-item')[0], 'Dashboard');"><i class="fas fa-home"></i>Dashboard</button>
+            <button class="drawer-item" onclick="closeDrawer(); navTab('pageRefer', document.querySelectorAll('.nav-item')[1], 'Refer');"><i class="fas fa-users"></i>Refer & Earn</button>
+            <button class="drawer-item" onclick="closeDrawer(); navTab('pageHistory', document.querySelectorAll('.nav-item')[2], 'All History');"><i class="fas fa-list-alt"></i>All History</button>
+            <button class="drawer-item" onclick="closeDrawer(); navTab('pageManage', document.querySelectorAll('.nav-item')[3], 'Manage');"><i class="fas fa-user-cog"></i>Profile & Manage</button>
+            <button class="drawer-item" onclick="closeDrawer(); openDepositFlow();"><i class="fas fa-wallet"></i>Deposit Funds</button>
+            <button class="drawer-item" onclick="closeDrawer(); openWithdrawFlow();"><i class="fas fa-hand-holding-usd"></i>Withdraw Funds</button>
+            <button class="drawer-item" onclick="closeDrawer(); openForm('kycForm');"><i class="fas fa-building-columns"></i>Update KYC</button>
+            <button class="drawer-item" id="drawerInstallItem" onclick="closeDrawer(); triggerInstallApp();"><i class="fas fa-download"></i>Install App</button>
+            <button class="drawer-item" onclick="closeDrawer(); window.open('https://wa.me/918873903209', '_blank');"><i class="fab fa-whatsapp"></i>WhatsApp Support</button>
+            <button class="drawer-item danger" onclick="closeDrawer(); confirmLogout();"><i class="fas fa-power-off"></i>Logout</button>
+        </div>
+    </aside>
+
     <div class="loader-overlay" id="loader"><div class="spinner"></div></div>
 
+    <!-- ALERT / CONFIRM MODAL -->
     <div class="modal-overlay" id="alertModal">
         <div class="modal-box">
             <i class="fas fa-check-circle icon" id="alertIcon"></i>
             <div class="modal-title" id="alertTitle">Success</div>
-            <div class="modal-desc" id="alertDesc">Action completed!</div>
-            <button class="modal-btn" onclick="closeAlert()">OK</button>
+            <div class="modal-desc" id="alertDesc">कार्य पूरा हुआ।</div>
+            <div class="modal-actions" id="alertActions"><button class="btn" onclick="closeAlert()">OK</button></div>
         </div>
     </div>
 
-    <!-- LOGIN PAGE -->
-    <div id="pageLogin" class="page active">
-        <div class="auth-container">
-            <h2 style="text-align: center; color: var(--primary); margin-bottom: 25px; font-size: 1.8rem;">Welcome Back!</h2>
-            <div class="input-group"><label>Mobile Number or User ID</label><input type="text" id="loginId" placeholder="Enter ID or Mobile"></div>
-            <div class="input-group"><label>Password</label><input type="password" id="loginPass" placeholder="Enter Password"></div>
-            
-            <div class="forgot-link" onclick="switchPage('pageForgot', 'Forgot Password')">Forgot Password?</div>
-            
-            <button class="btn" onclick="handleLogin()" style="margin-top: 10px;">Login Securely</button>
-            <div class="toggle-link" onclick="switchPage('pageRegister', 'Register')">Don't have an account? Register</div>
+    <!-- ==================== LOGIN FLOW (NO HEADER) ==================== -->
+    <div id="pageLoginId" class="auth-page active">
+        <div class="auth-top-content">
+            <div class="brand-logo-wrap">
+                <div class="brand-logo-badge">
+                    <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 42L28 30L37 39L50 22" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M40 22H50V32" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="24" cy="20" r="10" fill="#FFE066" stroke="#FFFFFF" stroke-width="3"/>
+                        <text x="24" y="25" text-anchor="middle" fill="#0b2e21" font-size="14" font-weight="900" font-family="Arial, sans-serif">₹</text>
+                    </svg>
+                </div>
+                <div class="brand-logo-text">
+                    <div class="brand-name">Cash<span>gain</span></div>
+                    <div class="brand-tagline">Secure Daily Rewards & Earnings</div>
+                </div>
+            </div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div></div>
+            <h2 class="step-heading">Login to Your Account</h2>
+            <p class="step-subtext">Enter your registered Mobile Number or User ID to continue.</p>
+            <div class="input-group">
+                <label>Mobile Number or User ID</label>
+                <input type="text" id="loginId" placeholder="e.g. 9876543210 or CG1001" autocomplete="username">
+            </div>
+        </div>
+        <div class="auth-bottom-actions">
+            <button class="btn" onclick="goLoginPasswordStep()">Continue <i class="fas fa-arrow-right"></i></button>
+            <div class="toggle-link" onclick="navigateTo('pageRegName', 'Create Account')">Don't have an account? Register</div>
         </div>
     </div>
 
-    <!-- FORGOT PASSWORD PAGE -->
-    <div id="pageForgot" class="page">
-        <div class="auth-container">
-            <h2 style="text-align: center; color: var(--primary); margin-bottom: 25px; font-size: 1.8rem;">Forgot Password</h2>
-            <p style="text-align: center; color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;">Enter your registered Mobile Number or Email to recover your password.</p>
+    <div id="pageLoginPass" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div></div>
+            <h2 class="step-heading">Enter Password</h2>
+            <p class="step-subtext">Logging in as <strong id="displayLoginId" style="color: var(--primary);"></strong></p>
+            <div class="input-group">
+                <label>Password</label>
+                <div class="input-with-icon">
+                    <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+                    <i class="fas fa-eye eye-toggle" onclick="togglePassVisibility('loginPass', this)"></i>
+                </div>
+            </div>
+            <div class="forgot-link" onclick="handlePasswordPageForgot()">Forgot Password?</div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="handleLogin()"><i class="fas fa-lock"></i> Login Securely</button></div>
+    </div>
+
+    <div id="pageForgot" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <h2 class="step-heading">Forgot Password</h2>
+            <p class="step-subtext">Enter your registered Mobile Number or Email to receive your password.</p>
             <div class="input-group"><label>Mobile Number or Email</label><input type="text" id="forgotId" placeholder="Enter Mobile or Email"></div>
-            
-            <button class="btn" onclick="handleForgotPass()" style="margin-top: 10px;">Send Password</button>
-            <div class="toggle-link" onclick="switchPage('pageLogin', 'Login')">Back to Login</div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="handleForgotPass()">Send Password</button></div>
+    </div>
+
+    <!-- ==================== REGISTER FLOW ==================== -->
+    <div id="pageRegName" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+            <h2 class="step-heading">What's your Full Name?</h2>
+            <p class="step-subtext">Please enter your real name as per your bank account.</p>
+            <div class="input-group"><label>Full Name</label><input type="text" id="regName" placeholder="Enter your full name"></div>
+        </div>
+        <div class="auth-bottom-actions">
+            <button class="btn" onclick="nextRegStep('regName', 'pageRegMobile', 'Mobile Number', true)">Next <i class="fas fa-arrow-right"></i></button>
+            <div class="toggle-link" onclick="navigateTo('pageLoginId', 'Login')">Already have an account? Login</div>
         </div>
     </div>
 
-    <!-- REGISTER PAGE -->
-    <div id="pageRegister" class="page">
-        <div class="auth-container">
-            <h2 style="text-align: center; color: var(--primary); margin-bottom: 25px; font-size: 1.8rem;">Create Account</h2>
-            <div class="input-group"><label>Full Name</label><input type="text" id="regName"></div>
-            <div class="input-group"><label>Mobile Number</label><input type="number" id="regMobile"></div>
-            <div class="input-group"><label>Email</label><input type="email" id="regEmail"></div>
-            <div class="input-group"><label>Password</label><input type="password" id="regPass"></div>
-            <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="regReferral"></div>
-            <button class="btn" onclick="handleRegister()" style="margin-top: 10px;">Register Now</button>
-            <div class="toggle-link" onclick="switchPage('pageLogin', 'Login')">Already have an account? Login</div>
+    <div id="pageRegMobile" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+            <h2 class="step-heading">Enter Mobile Number</h2>
+            <p class="step-subtext">We will use this number to identify your Cashgain account.</p>
+            <div class="input-group"><label>Mobile Number</label><input type="number" id="regMobile" placeholder="10-digit mobile number"></div>
         </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="nextRegStep('regMobile', 'pageRegEmail', 'Email Address', true)">Next <i class="fas fa-arrow-right"></i></button></div>
     </div>
 
-    <!-- HOME PAGE -->
+    <div id="pageRegEmail" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+            <h2 class="step-heading">What's your Email?</h2>
+            <p class="step-subtext">Useful for password recovery and account alerts.</p>
+            <div class="input-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="e.g. name@gmail.com"></div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="nextRegStep('regEmail', 'pageRegPass', 'Set Password', false)">Next <i class="fas fa-arrow-right"></i></button></div>
+    </div>
+
+    <div id="pageRegPass" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+            <h2 class="step-heading">Create a Strong Password</h2>
+            <p class="step-subtext">Choose a password you can remember easily.</p>
+            <div class="input-group">
+                <label>Password</label>
+                <div class="input-with-icon">
+                    <input type="password" id="regPass" placeholder="Create password">
+                    <i class="fas fa-eye eye-toggle" onclick="togglePassVisibility('regPass', this)"></i>
+                </div>
+            </div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="nextRegStep('regPass', 'pageRegRef', 'Referral Code', true)">Next <i class="fas fa-arrow-right"></i></button></div>
+    </div>
+
+    <div id="pageRegRef" class="auth-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div></div>
+            <h2 class="step-heading">Have a Referral Code?</h2>
+            <p class="step-subtext">Enter your friend's code below (Optional), then finish registration.</p>
+            <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="regReferral" placeholder="Enter referral code if any"></div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="handleRegister()"><i class="fas fa-user-check"></i> Register Now</button></div>
+    </div>
+
+    <!-- ==================== FULL-PAGE DEPOSIT & WITHDRAWAL FLOW ==================== -->
+    <div id="pageDepositAmount" class="full-flow-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div></div>
+            <h2 class="step-heading">Deposit Funds</h2>
+            <p class="step-subtext">Enter the amount you want to deposit into your Cashgain wallet.</p>
+            <div class="input-group">
+                <label>Enter Amount (₹)</label>
+                <input type="number" id="depAmount" placeholder="₹0" style="text-align: left; font-size: 1.55rem; font-weight: 800; color: var(--primary); border-color: var(--primary); background: rgba(0, 168, 107, 0.04);">
+            </div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="goDepositQrPage()">Next <i class="fas fa-arrow-right"></i></button></div>
+    </div>
+
+    <div id="pageDepositQr" class="full-flow-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div></div>
+            <h2 class="step-heading">Scan & Pay</h2>
+            <div class="amount-pill" id="depAmountPill">Amount: ₹0</div>
+            <div class="qr-card">
+                <div id="qrLoader" style="display: none; justify-content: center; margin: 36px 0;"><div class="spinner"></div></div>
+                <img id="paymentQr" src="" alt="Payment QR" style="display: none;" onload="document.getElementById('qrLoader').style.display='none'; this.style.display='inline-block';">
+                <div class="upi-text" id="upiDisplay"></div>
+                <p style="font-size:0.82rem; margin-top:5px; color:var(--text-light); font-weight: 600;">Scan QR & pay the exact amount</p>
+            </div>
+            <div class="input-group">
+                <label>UTR / Reference Number (12 Digit)</label>
+                <input type="text" id="depUtr" placeholder="Enter 12-digit UTR here" style="text-align: left; letter-spacing: 1px; font-weight: 700;">
+            </div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="submitDeposit()"><i class="fas fa-check-circle"></i> Submit Deposit Request</button></div>
+    </div>
+
+    <div id="pageWithdraw" class="full-flow-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <h2 class="step-heading">Withdraw Funds</h2>
+            <p class="step-subtext">Enter the amount you wish to withdraw to your verified account.</p>
+            <div class="withdraw-summary-grid">
+                <div class="withdraw-stat-card available"><span>Available Balance</span><h2 id="withdrawAvailableBal">₹0.00</h2></div>
+                <div class="withdraw-stat-card total-withdrawn"><span>Total Withdrawal</span><h2 id="modalTotalWithdraw">₹0.00</h2></div>
+            </div>
+            <div class="withdraw-input-card">
+                <label>Enter Withdrawal Amount (₹)</label>
+                <input type="number" id="withAmount" placeholder="₹0">
+            </div>
+        </div>
+        <div class="auth-bottom-actions"><button class="btn" onclick="submitWithdrawal()"><i class="fas fa-paper-plane"></i> Submit Withdrawal Request</button></div>
+    </div>
+
+    <!-- ==================== MAIN APP PAGES ==================== -->
     <div id="pageHome" class="page">
         <div class="balance-card">
             <div class="balance-header">
@@ -222,28 +554,21 @@
                 <div class="stat-box"><span>Total Earning</span><h4 id="homeEarn">₹0.00</h4></div>
             </div>
         </div>
-
         <div class="action-buttons-row">
-            <button class="action-btn deposit" onclick="openForm('depositForm')">
-                <i class="fas fa-wallet"></i> Deposit
-            </button>
-            <button class="action-btn withdraw" onclick="openForm('withdrawForm')">
-                <i class="fas fa-hand-holding-usd"></i> Withdraw
-            </button>
+            <button class="action-btn deposit" onclick="openDepositFlow()"><i class="fas fa-wallet"></i> Deposit</button>
+            <button class="action-btn withdraw" onclick="openWithdrawFlow()"><i class="fas fa-hand-holding-usd"></i> Withdraw</button>
         </div>
-
         <h3 class="section-title">Recent Earning History</h3>
         <div id="homeRecentEarnings"></div>
     </div>
 
-    <!-- REFER PAGE -->
     <div id="pageRefer" class="page">
         <div class="refer-box">
             <h3>Your Referral Code</h3>
             <div class="refer-code" id="myReferCode">---</div>
             <button class="btn" onclick="shareReferral()"><i class="fas fa-share-nodes"></i> Share Link</button>
         </div>
-        <div class="stats-row" style="background: var(--card); padding: 20px; border-radius: 20px; margin-bottom: 20px; border:none; box-shadow: 0 4px 15px rgba(0,0,0,0.04);">
+        <div class="stats-row" style="background: var(--card); padding: 14px; border-radius: 14px; margin-bottom: 12px; border:1px solid var(--border);">
             <div class="stat-box" style="color:var(--text-main);"><span>Total Referrals</span><h4 id="refCount">0</h4></div>
             <div class="stat-box" style="color:var(--text-main);"><span>Commission</span><h4 id="refComm" style="color: var(--primary);">₹0.00</h4></div>
         </div>
@@ -251,17 +576,12 @@
         <div id="referHistoryList"></div>
     </div>
 
-    <!-- HISTORY PAGE -->
     <div id="pageHistory" class="page">
         <div class="sticky-history">
-            <div class="profile-card" style="margin-bottom: 15px; padding: 15px;">
-                <div class="profile-avatar" style="width: 50px; height: 50px; font-size: 1.5rem;"><i class="fas fa-user"></i></div>
-                <div class="profile-details">
-                    <h2 id="profNameHist" style="font-size: 1.1rem;">User</h2>
-                    <p style="font-size: 0.85rem;">ID: <span id="profIdHist">---</span></p>
-                </div>
+            <div class="profile-card" style="margin-bottom: 10px; padding: 11px 13px;">
+                <div class="profile-avatar" style="width: 40px; height: 40px; font-size: 1.15rem;"><i class="fas fa-user"></i></div>
+                <div class="profile-details"><h2 id="profNameHist" style="font-size: 1rem;">User</h2><p style="font-size: 0.8rem;">ID: <span id="profIdHist">---</span></p></div>
             </div>
-
             <div class="history-filters">
                 <button class="btn active" onclick="renderHistory('all', this)">All</button>
                 <button class="btn" onclick="renderHistory('deposits', this)">Deposit</button>
@@ -269,103 +589,33 @@
                 <button class="btn" onclick="renderHistory('earnings', this)">Earning</button>
             </div>
         </div>
-
         <div id="mainHistoryList"></div>
     </div>
 
-    <!-- MANAGE PAGE -->
     <div id="pageManage" class="page">
         <div class="profile-card">
             <div class="profile-avatar"><i class="fas fa-user"></i></div>
-            <div class="profile-details">
-                <h2 id="profName">User</h2>
-                <p>ID: <span id="profId">---</span></p>
-            </div>
+            <div class="profile-details"><h2 id="profName">User</h2><p>ID: <span id="profId">---</span></p></div>
         </div>
-
         <div class="manage-grid">
-            <div class="manage-card" onclick="openForm('depositForm')">
-                <i class="fas fa-wallet"></i><h4>Deposit Funds</h4>
-            </div>
-            <div class="manage-card" onclick="openForm('withdrawForm')">
-                <i class="fas fa-hand-holding-usd"></i><h4>Withdraw Funds</h4>
-            </div>
-            <div class="manage-card" onclick="openForm('kycForm')">
-                <i class="fas fa-building-columns"></i><h4>Update KYC</h4>
-            </div>
-            <!-- SUPPORT OPTION ADDED HERE -->
-            <div class="manage-card" onclick="window.open('https://wa.me/918873903209', '_blank')">
-                <i class="fab fa-whatsapp" style="color:#25D366;"></i><h4>Support</h4>
-            </div>
-            <div class="manage-card" onclick="logout()">
-                <i class="fas fa-power-off" style="color:#e74c3c;"></i><h4>Logout</h4>
-            </div>
+            <div class="manage-card" onclick="openDepositFlow()"><i class="fas fa-wallet"></i><h4>Deposit Funds</h4></div>
+            <div class="manage-card" onclick="openWithdrawFlow()"><i class="fas fa-hand-holding-usd"></i><h4>Withdraw Funds</h4></div>
+            <div class="manage-card" onclick="openForm('kycForm')"><i class="fas fa-building-columns"></i><h4>Update KYC</h4></div>
+            <div class="manage-card" onclick="window.open('https://wa.me/918873903209', '_blank')"><i class="fab fa-whatsapp" style="color:#16a34a;"></i><h4>Support</h4></div>
+            <div class="manage-card" onclick="confirmLogout()" style="grid-column: span 2; padding: 14px;"><i class="fas fa-power-off" style="color:#dc2626; display:inline; margin-right:6px; font-size:1.15rem;"></i><h4 style="display:inline; color:#dc2626;">Logout</h4></div>
         </div>
     </div>
 
-    <!-- DEPOSIT MODAL (COMPACT & PROFESSIONAL WITH QR LOADER) -->
-    <div class="form-modal" id="depositForm" style="text-align: center;">
-        <div class="close-form" onclick="closeForm('depositForm')"><i class="fas fa-times"></i></div>
-        <h3 style="margin-bottom: 15px; color:var(--text-main); font-size:1.3rem; font-weight: 700;">Deposit Funds</h3>
-        
-        <div class="input-group" style="margin-bottom: 10px;">
-            <label style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 6px;"> Enter Amount to Deposit (₹)</label>
-            <input type="number" id="depAmount" oninput="updateDepositQR(this.value)" placeholder="₹0" style="text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--primary); padding: 10px; border-radius: 12px; background: rgba(0, 168, 107, 0.05); border: 2px solid var(--primary); box-shadow: 0 2px 8px rgba(0, 168, 107, 0.1);">
-        </div>
-        
-        <div class="qr-container" style="margin-top: 10px; margin-bottom: 15px; padding: 12px; background: white; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #eee;">
-            <!-- QR Loader Indicator -->
-            <div id="qrLoader" style="display: none; justify-content: center; margin: 40px 0;">
-                <div class="spinner"></div>
-            </div>
-            <!-- QR Code Image (Size 180px, auto-hide loader when completely loaded) -->
-            <img id="paymentQr" src="" alt="Payment QR" style="max-width: 180px; margin-bottom: 5px; display: none;" onload="document.getElementById('qrLoader').style.display='none'; this.style.display='inline-block';">
-            <div class="upi-text" id="upiDisplay" style="font-size: 1rem; margin-top: 5px;"></div>
-            <p style="font-size:0.8rem; margin-top:5px; color:var(--text-light); font-weight: 500;">Scan QR & Pay exact amount</p>
-        </div>
-        
-        <div class="input-group" style="margin-bottom: 10px;">
-            <label style="font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;"> Enter UTR / Reference No (12 Digit)</label>
-            <input type="text" id="depUtr" placeholder="Enter 12-digit UTR here" style="text-align: center; font-size: 1rem; font-weight: 700; letter-spacing: 1px; padding: 10px; border-radius: 10px; border: 1.5px solid #ddd;">
-        </div>
-        
-        <button class="btn" onclick="submitDeposit()" style="margin-top: 5px; font-size: 1.05rem; padding: 12px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 168, 107, 0.2);">Submit Request</button>
-    </div>
-
-    <!-- WITHDRAWAL MODAL (UPDATED WITH CARD UI & CENTER ALIGNED) -->
-    <div class="form-modal" id="withdrawForm" style="text-align: center;">
-        <div class="close-form" onclick="closeForm('withdrawForm')"><i class="fas fa-times"></i></div>
-        <h3 style="margin-bottom: 15px; color:var(--text-main); font-size:1.4rem; font-weight: 700;">Withdraw Funds</h3>
-        
-        <!-- Withdrawal Card Container -->
-        <div style="background: white; padding: 25px 20px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border: 1.5px solid #eee; margin-bottom: 20px;">
-            
-            <p style="color: var(--text-light); font-weight: 600; font-size: 0.95rem; margin-bottom: 5px;">Total Withdrawal</p>
-            <h2 id="modalTotalWithdraw" style="color: var(--primary); font-size: 2rem; margin-bottom: 25px; font-weight: 800;">₹0.00</h2>
-            
-            <div class="input-group" style="margin-bottom: 0;">
-                <label style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 10px;">Enter Withdrawal Amount (₹)</label>
-                <!-- Red styled input for withdrawal -->
-                <input type="number" id="withAmount" placeholder="₹0" style="text-align: center; font-size: 1.6rem; font-weight: 800; color: #e74c3c; padding: 12px; border-radius: 12px; background: rgba(231, 76, 60, 0.05); border: 2px solid #e74c3c; box-shadow: 0 2px 8px rgba(231, 76, 60, 0.1);">
-            </div>
-            
-        </div>
-
-        <button class="btn" onclick="submitWithdrawal()" style="font-size: 1.1rem; padding: 14px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 168, 107, 0.2);">Submit Request</button>
-    </div>
-
-    <!-- KYC MODAL -->
     <div class="form-modal" id="kycForm">
         <div class="close-form" onclick="closeForm('kycForm')"><i class="fas fa-times"></i></div>
-        <h3 style="margin-bottom: 20px; color:var(--text-main); font-size:1.5rem;">Bank/UPI KYC</h3>
+        <h3 style="margin-bottom: 14px; font-size:1.25rem; font-weight: 800;">Bank/UPI KYC</h3>
         <div class="input-group"><label>Bank Name</label><input type="text" id="kycBank" placeholder="e.g. SBI, HDFC"></div>
         <div class="input-group"><label>Account Number</label><input type="number" id="kycAccount" placeholder="Enter Account Number"></div>
         <div class="input-group"><label>IFSC Code</label><input type="text" id="kycIfsc" placeholder="Enter IFSC"></div>
         <div class="input-group"><label>UPI ID</label><input type="text" id="kycUpi" placeholder="e.g. name@upi"></div>
-        <button class="btn" onclick="submitKyc()" style="margin-top: 10px;">Submit KYC</button>
+        <button class="btn" onclick="submitKyc()">Submit KYC</button>
     </div>
 
-    <!-- BOTTOM NAVIGATION -->
     <div class="bottom-nav" id="bottomNav" style="display: none;">
         <div class="nav-item active" onclick="navTab('pageHome', this, 'Dashboard')"><i class="fas fa-home"></i>Home</div>
         <div class="nav-item" onclick="navTab('pageRefer', this, 'Refer')"><i class="fas fa-users"></i>Refer</div>
@@ -374,58 +624,335 @@
     </div>
 
     <script>
-        const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwZjhZBlmv9sFsIGTBiD82qGouYQzkuwszWM1yyo7Yay_h7pmwxT1wwcYEDA6JdUtsSOg/exec"; 
+        const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwZjhZBlmv9sFsIGTBiD82qGouYQzkuwszWM1yyo7Yay_h7pmwxT1wwcYEDA6JdUtsSOg/exec";
+        const WHATSAPP_BUSINESS_SUPPORT_URL = "https://api.whatsapp.com/send?phone=918873903209&text=" + encodeURIComponent("नमस्ते कैशगेन सपोर्ट, मुझे अपने खाते के पासवर्ड में सहायता चाहिए।");
 
         let currentUser = null;
         let currentUserName = "User";
         let userDataCache = null;
+        let currentPageId = 'pageLoginId';
+        let activeModalId = null;
+        let drawerOpen = false;
+        let deferredPrompt = null;
+        let splashDismissed = false;
+
+        function hideSplashScreen() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const splash = document.getElementById('splashScreen');
+            if (splash) splash.classList.add('hide');
+            updateInstallBannerVisibility(currentPageId);
+        }
+
+        // ==================== PWA INSTALL FIX ====================
+        function isAppInstalled() {
+            return window.matchMedia('(display-mode: standalone)').matches
+                || window.navigator.standalone === true
+                || localStorage.getItem('cashgain_app_installed') === 'true';
+        }
+
+        function updateInstallBannerVisibility(pageId) {
+            const banner = document.getElementById('installBanner');
+            const drawerItem = document.getElementById('drawerInstallItem');
+            if (!banner) return;
+
+            if (isAppInstalled()) {
+                banner.classList.remove('show');
+                if (drawerItem) drawerItem.style.display = 'none';
+                return;
+            }
+            if (drawerItem) drawerItem.style.display = 'flex';
+
+            const showOnPage = (pageId === 'pageLoginId' || pageId === 'pageHome');
+            if (showOnPage) {
+                banner.classList.toggle('with-nav', pageId === 'pageHome');
+                banner.classList.add('show');
+            } else {
+                banner.classList.remove('show');
+            }
+        }
+
+        function dismissInstallBanner() { document.getElementById('installBanner').classList.remove('show'); }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            updateInstallBannerVisibility(currentPageId);
+        });
+
+        window.addEventListener('appinstalled', () => {
+            localStorage.setItem('cashgain_app_installed', 'true');
+            deferredPrompt = null;
+            updateInstallBannerVisibility(currentPageId);
+            customAlert("Installed", "कैशगेन ऐप आपके फोन में सफलतापूर्वक इंस्टॉल हो गया है!", true, "fas fa-check-circle");
+        });
+
+        async function triggerInstallApp() {
+            if (isAppInstalled()) { updateInstallBannerVisibility(currentPageId); return; }
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                if (outcome === 'accepted') {
+                    localStorage.setItem('cashgain_app_installed', 'true');
+                    updateInstallBannerVisibility(currentPageId);
+                }
+            } else {
+                customAlert("Install App", "ब्राउज़र मेन्यू (⋮) खोलें और <b>Install app</b> या <b>Add to Home screen</b> पर टैप करें।", true, "fas fa-download");
+            }
+        }
+
+        function createPngIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const r = size * 0.22;
+            ctx.beginPath(); ctx.roundRect(0, 0, size, size, r);
+            ctx.fillStyle = '#00a86b'; ctx.fill();
+
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = size * 0.08;
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(size * 0.25, size * 0.66); ctx.lineTo(size * 0.44, size * 0.47);
+            ctx.lineTo(size * 0.58, size * 0.61); ctx.lineTo(size * 0.78, size * 0.34);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(size * 0.62, size * 0.34); ctx.lineTo(size * 0.78, size * 0.34); ctx.lineTo(size * 0.78, size * 0.50);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFE066';
+            ctx.beginPath(); ctx.arc(size * 0.37, size * 0.31, size * 0.145, 0, Math.PI * 2);
+            ctx.fill(); ctx.lineWidth = size * 0.04; ctx.stroke();
+
+            ctx.fillStyle = '#0b2e21';
+            ctx.font = `900 ${Math.round(size * 0.20)}px Arial, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('₹', size * 0.37, size * 0.33);
+            return canvas.toDataURL('image/png');
+        }
+
+        async function setupManifestAndServiceWorker() {
+            const icon192 = createPngIconDataUrl(192);
+            const icon512 = createPngIconDataUrl(512);
+            const manifestObj = {
+                name: "Cashgain", short_name: "Cashgain", id: "./", start_url: "./", scope: "./",
+                display: "standalone", background_color: "#ffffff", theme_color: "#00a86b", orientation: "portrait",
+                icons: [
+                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                ]
+            };
+
+            let manifestReady = false;
+            try {
+                const res = await fetch('./manifest.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const hasPng = Array.isArray(data.icons) && data.icons.some(i => i.type === 'image/png' && !String(i.src).includes('.png'));
+                    manifestReady = !hasPng;
+                }
+            } catch (_) {}
+
+            if (!manifestReady) {
+                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const link = document.getElementById('manifestLink');
+                if (link) link.href = URL.createObjectURL(blob);
+            }
+
+            if (!('serviceWorker' in navigator)) return;
+            try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); }
+            catch (_) {
+                const swCode = `
+                    self.addEventListener('install', () => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        }
 
         window.onload = function() {
-            hideLoader(); // Make sure global loader is hidden on startup
+            hideLoader();
+            setupManifestAndServiceWorker();
+
+            const safetyTimer = setTimeout(hideSplashScreen, 12000);
+
             let savedUser = localStorage.getItem("fintech_uid");
             let savedName = localStorage.getItem("fintech_name");
-            
             const urlParams = new URLSearchParams(window.location.search);
             const refCode = urlParams.get('ref');
 
             if (savedUser) {
                 currentUser = savedUser;
-                if(savedName && savedName !== "undefined" && savedName !== "null") {
-                    currentUserName = savedName;
-                }
-                loadDashboard();
+                if(savedName && savedName !== "undefined" && savedName !== "null") currentUserName = savedName;
+                syncProfileLabels();
+                history.replaceState({ page: 'pageHome', title: 'Dashboard' }, '');
+                loadDashboard(function() {
+                    clearTimeout(safetyTimer);
+                    hideSplashScreen();
+                });
             } else if (refCode) {
                 document.getElementById('regReferral').value = refCode;
-                switchPage('pageRegister', 'Register');
+                history.replaceState({ page: 'pageLoginId', title: 'Cashgain' }, '');
+                navigateTo('pageRegName', 'Create Account');
+                clearTimeout(safetyTimer);
+                hideSplashScreen();
+            } else {
+                history.replaceState({ page: 'pageLoginId', title: 'Cashgain' }, '');
+                showOnlyPage('pageLoginId', 'Cashgain');
+                clearTimeout(safetyTimer);
+                hideSplashScreen();
             }
         };
 
-        function showLoader() { document.getElementById('loader').style.display = 'flex'; }
+        function syncProfileLabels() {
+            document.getElementById('headerProfName').innerText = currentUserName;
+            document.getElementById('drawerName').innerText = currentUserName;
+            document.getElementById('drawerId').innerText = currentUser || '---';
+            document.getElementById('profName').innerText = currentUserName;
+            document.getElementById('profId').innerText = currentUser || '---';
+            if(document.getElementById('profNameHist')) document.getElementById('profNameHist').innerText = currentUserName;
+            if(document.getElementById('profIdHist')) document.getElementById('profIdHist').innerText = currentUser || '---';
+        }
+
+        function syncWithdrawCards() {
+            const avail = (userDataCache && userDataCache.balances) ? (userDataCache.balances.totalBalance || 0) : 0;
+            const totalWith = (userDataCache && userDataCache.balances) ? (userDataCache.balances.totalWithdrawal || 0) : 0;
+            if (document.getElementById('withdrawAvailableBal')) document.getElementById('withdrawAvailableBal').innerText = '₹' + avail.toFixed(2);
+            if (document.getElementById('modalTotalWithdraw')) document.getElementById('modalTotalWithdraw').innerText = '₹' + totalWith.toFixed(2);
+        }
+
+        function openDrawer() { drawerOpen = true; document.getElementById('drawerBackdrop').classList.add('open'); document.getElementById('drawerPanel').classList.add('open'); history.pushState({ drawer: true, page: currentPageId }, ''); }
+        function closeDrawer() { drawerOpen = false; document.getElementById('drawerBackdrop').classList.remove('open'); document.getElementById('drawerPanel').classList.remove('open'); }
+
+        window.addEventListener('popstate', function(e) {
+            if (document.getElementById('alertModal').style.display === 'flex') { document.getElementById('alertModal').style.display = 'none'; return; }
+            if (drawerOpen) { closeDrawer(); return; }
+            if (activeModalId) { document.getElementById(activeModalId).style.display = 'none'; activeModalId = null; return; }
+            if (e.state && e.state.page) { showOnlyPage(e.state.page, e.state.title || 'Dashboard'); syncBottomNav(e.state.page); }
+            else if (currentUser) { showOnlyPage('pageHome', 'Dashboard'); syncBottomNav('pageHome'); }
+            else { showOnlyPage('pageLoginId', 'Cashgain'); }
+        });
+
+        function handleBackPress() {
+            if (document.getElementById('alertModal').style.display === 'flex') { closeAlert(); return; }
+            if (drawerOpen) { closeDrawer(); return; }
+            if (activeModalId) { closeForm(activeModalId); return; }
+            if (window.history.length > 1) window.history.back();
+            else if (currentUser) navigateTo('pageHome', 'Dashboard', false);
+            else navigateTo('pageLoginId', 'Cashgain', false);
+        }
+
+        function showOnlyPage(pageId, title) {
+            window.scrollTo(0, 0);
+            currentPageId = pageId;
+            document.querySelectorAll('.page, .auth-page, .full-flow-page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+            const appBar = document.getElementById('mainAppBar');
+            const bottomNav = document.getElementById('bottomNav');
+            const isMainTab = ['pageHome', 'pageRefer', 'pageHistory', 'pageManage'].includes(pageId);
+            if (pageId === 'pageHome') appBar.classList.add('home-only');
+            else appBar.classList.remove('home-only');
+            if (currentUser && isMainTab) bottomNav.style.display = 'flex';
+            else bottomNav.style.display = 'none';
+            updateInstallBannerVisibility(pageId);
+        }
+
+        function navigateTo(pageId, title, pushToHistory = true) {
+            if (pushToHistory && currentPageId !== pageId) history.pushState({ page: pageId, title: title }, '');
+            showOnlyPage(pageId, title);
+        }
+
+        function openDepositFlow() { document.getElementById('depAmount').value = ""; document.getElementById('depUtr').value = ""; navigateTo('pageDepositAmount', 'Deposit Funds'); }
+        function goDepositQrPage() {
+            const amt = parseFloat(document.getElementById('depAmount').value);
+            if (!amt || amt <= 0) return customAlert("Required", "कृपया जमा करने के लिए सही राशि दर्ज करें।", false);
+            document.getElementById('depAmountPill').innerText = `Amount: ₹${amt}`;
+            updateDepositQR(amt);
+            navigateTo('pageDepositQr', 'Scan & Pay');
+        }
+
+        function openWithdrawFlow() { syncWithdrawCards(); document.getElementById('withAmount').value = ""; navigateTo('pageWithdraw', 'Withdraw Funds'); }
+
+        function syncBottomNav(pageId) {
+            const navs = document.querySelectorAll('.nav-item');
+            navs.forEach(n => n.classList.remove('active'));
+            if (pageId === 'pageHome' && navs[0]) navs[0].classList.add('active');
+            if (pageId === 'pageRefer' && navs[1]) navs[1].classList.add('active');
+            if (pageId === 'pageHistory' && navs[2]) navs[2].classList.add('active');
+            if (pageId === 'pageManage' && navs[3]) navs[3].classList.add('active');
+        }
+
+        function togglePassVisibility(inputId, iconEl) {
+            const inp = document.getElementById(inputId);
+            if (inp.type === 'password') { inp.type = 'text'; iconEl.className = 'fas fa-eye-slash eye-toggle'; }
+            else { inp.type = 'password'; iconEl.className = 'fas fa-eye eye-toggle'; }
+        }
+
+        function goLoginPasswordStep() {
+            const id = document.getElementById('loginId').value.trim();
+            if (!id) return customAlert("Required", "कृपया अपना मोबाइल नंबर या यूज़र आईडी दर्ज करें।", false);
+            document.getElementById('displayLoginId').innerText = id;
+            navigateTo('pageLoginPass', 'Enter Password');
+        }
+
+        function nextRegStep(inputId, nextPageId, nextTitle, required) {
+            const val = document.getElementById(inputId).value.trim();
+            if (required && !val) return customAlert("Required", "आगे बढ़ने के लिए कृपया यह जानकारी भरें।", false);
+            navigateTo(nextPageId, nextTitle);
+        }
+
+        function showLoader() { if (splashDismissed) document.getElementById('loader').style.display = 'flex'; }
         function hideLoader() { document.getElementById('loader').style.display = 'none'; }
-        
+
         function customAlert(title, message, isSuccess = true, customIcon = null) {
             document.getElementById('alertTitle').innerText = title;
             document.getElementById('alertDesc').innerHTML = message;
             let icon = document.getElementById('alertIcon');
-            if(customIcon) { icon.className = customIcon + " icon"; icon.style.color = "var(--primary)"; } 
-            else if(isSuccess) { icon.className = "fas fa-check-circle icon"; icon.style.color = "var(--primary)"; } 
-            else { icon.className = "fas fa-exclamation-circle icon"; icon.style.color = "#e74c3c"; }
+            if(customIcon) { icon.className = customIcon + " icon"; icon.style.color = "var(--primary)"; }
+            else if(isSuccess) { icon.className = "fas fa-check-circle icon"; icon.style.color = "var(--primary)"; }
+            else { icon.className = "fas fa-exclamation-circle icon"; icon.style.color = "#dc2626"; }
+            document.getElementById('alertActions').className = "modal-actions";
+            document.getElementById('alertActions').innerHTML = `<button class="btn" onclick="closeAlert()">OK</button>`;
             document.getElementById('alertModal').style.display = 'flex';
         }
-        function closeAlert() { document.getElementById('alertModal').style.display = 'none'; }
 
-        function switchPage(pageId, title = "Login") {
-            window.scrollTo(0, 0); 
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-            document.getElementById('appBarTitle').innerText = title;
+        function showForgotSupportAlert(title, message, isSuccess = true) {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertDesc').innerHTML = message;
+            let icon = document.getElementById('alertIcon');
+            icon.className = (isSuccess ? "fas fa-envelope-circle-check" : "fas fa-headset") + " icon";
+            icon.style.color = isSuccess ? "var(--primary)" : "#16a34a";
+            document.getElementById('alertActions').className = "modal-actions";
+            document.getElementById('alertActions').innerHTML = `
+                <a class="btn btn-whatsapp" href="${WHATSAPP_BUSINESS_SUPPORT_URL}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Contact Support</a>
+                <button class="btn btn-muted" onclick="closeAlert()">OK</button>
+            `;
+            document.getElementById('alertModal').style.display = 'flex';
         }
+
+        function confirmLogout() {
+            document.getElementById('alertTitle').innerText = "Logout?";
+            document.getElementById('alertDesc').innerHTML = "क्या आप वाकई कैशगेन से लॉगआउट करना चाहते हैं?";
+            let icon = document.getElementById('alertIcon');
+            icon.className = "fas fa-power-off icon"; icon.style.color = "#dc2626";
+            document.getElementById('alertActions').className = "modal-actions row";
+            document.getElementById('alertActions').innerHTML = `<button class="btn btn-muted" onclick="closeAlert()">Cancel</button><button class="btn btn-danger" onclick="closeAlert(); logout();">Logout</button>`;
+            document.getElementById('alertModal').style.display = 'flex';
+        }
+
+        function closeAlert() { document.getElementById('alertModal').style.display = 'none'; }
 
         function navTab(pageId, elm, title, filterType = 'all') {
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             if(elm) elm.classList.add('active');
-            switchPage(pageId, title);
-            
+            navigateTo(pageId, title);
             if(pageId === 'pageHistory') {
                 let btns = document.querySelectorAll('.history-filters .btn');
                 let targetBtn = Array.from(btns).find(b => b.innerText.toLowerCase().includes(filterType.split('s')[0].toLowerCase()));
@@ -434,244 +961,170 @@
             }
         }
 
-        function openForm(id) {
-            document.getElementById('alertModal').style.display = 'none';
-            document.getElementById(id).style.display = 'block';
-            if(id == 'depositForm') { updateDepositQR(document.getElementById('depAmount').value); }
-        }
-        function closeForm(id) { document.getElementById(id).style.display = 'none'; }
+        function openForm(id) { document.getElementById('alertModal').style.display = 'none'; document.getElementById(id).style.display = 'block'; activeModalId = id; history.pushState({ modal: id, page: currentPageId }, ''); }
+        function closeForm(id) { document.getElementById(id).style.display = 'none'; if (activeModalId === id) activeModalId = null; }
 
-        async function apiCall(action, payload, successCallback) {
+        async function apiCall(action, payload, successCallback, silentNotice = false, onDone = null) {
             showLoader();
             try {
                 let qs = "?action=" + action + "&data=" + encodeURIComponent(JSON.stringify(payload));
                 let response = await fetch(BACKEND_URL + qs, { method: 'GET', redirect: 'follow' });
                 let text = await response.text();
-                
                 hideLoader();
                 try {
                     let result = JSON.parse(text);
-                    if (result.success === false && result.message) {
-                        customAlert("Notice", result.message, false);
-                    } else {
-                        successCallback(result);
-                    }
-                } catch(e) {
-                    console.error("Parse Error:", text);
-                }
+                    if (result.success === false && result.message && !silentNotice) customAlert("Notice", result.message, false);
+                    else successCallback(result);
+                } catch(e) { console.error("Parse Error:", text); }
             } catch (err) {
                 hideLoader();
-                customAlert("Network Error", "Unable to connect to Server. Check connection.", false);
+                customAlert("Network Error", "सर्वर से जुड़ने में असमर्थ। कृपया अपना इंटरनेट कनेक्शन जांचें।", false);
+            } finally {
+                if (typeof onDone === 'function') onDone();
             }
         }
 
-        function maskEmailOrMobile(inputStr) {
-            if(!inputStr) return "";
-            if (inputStr.includes('@')) {
-                let parts = inputStr.split('@');
-                let name = parts[0];
-                let domain = parts[1];
-                let maskedName = name.length > 2 ? name.substring(0, 2) + "XXXXXX" : "XX";
-                return maskedName + "@" + domain;
-            } else {
-                return inputStr.length > 4 ? "XXXXXX" + inputStr.substring(inputStr.length - 4) : inputStr;
-            }
+        function maskEmail(emailStr) {
+            if (!emailStr || !String(emailStr).includes('@')) return "";
+            let str = String(emailStr).trim();
+            let parts = str.split('@');
+            let name = parts[0], domain = parts[1];
+            let maskedName = name.length > 2 ? name.substring(0, 2) + "XXXXXX" : "XX";
+            return maskedName + "@" + domain;
+        }
+
+        function handlePasswordPageForgot() {
+            let id = document.getElementById('loginId').value.trim();
+            if(!id) return customAlert("Error", "कृपया मोबाइल नंबर या यूज़र आईडी दर्ज करें।", false);
+            apiCall('forgotPassword', { loginId: id }, function(res) {
+                if(res.success) {
+                    let masked = maskEmail(res.email);
+                    let emailText = masked ? ` <b>${masked}</b>` : "";
+                    showForgotSupportAlert("Password Sent", `पासवर्ड आपके पंजीकृत ईमेल${emailText} पर भेज दिया गया है। यदि ईमेल न मिले तो सपोर्ट से संपर्क करें।`, true);
+                } else showForgotSupportAlert("Contact Support", "पासवर्ड ईमेल पर नहीं भेजा जा सका। कृपया व्हाट्सएप बिज़नेस सपोर्ट से संपर्क करें।", false);
+            }, true);
         }
 
         function handleForgotPass() {
-            let id = document.getElementById('forgotId').value;
-            if(!id) return customAlert("Error", "Please enter Mobile Number or Email", false);
-            
+            let id = document.getElementById('forgotId').value.trim();
+            if(!id) return customAlert("Error", "कृपया मोबाइल नंबर या ईमेल दर्ज करें।", false);
             apiCall('forgotPassword', { loginId: id }, function(res) {
                 if(res.success) {
-                    let emailString = res.email || id; 
-                    let masked = maskEmailOrMobile(emailString);
-                    let msg = `<b>आपके रजिस्टर्ड ईमेल पर पासवर्ड भेज दिया गया है।</b><br><br>${masked}`;
-                    customAlert("Sent Successfully", msg, true, "fas fa-envelope-circle-check");
-                    document.getElementById('forgotId').value = ""; 
-                } else {
-                    customAlert("Failed", res.message, false);
-                }
-            });
+                    let masked = maskEmail(res.email);
+                    let emailText = masked ? ` <b>${masked}</b>` : "";
+                    showForgotSupportAlert("Password Sent", `पासवर्ड आपके पंजीकृत ईमेल${emailText} पर भेज दिया गया है। यदि ईमेल न मिले तो सपोर्ट से संपर्क करें।`, true);
+                    document.getElementById('forgotId').value = "";
+                } else showForgotSupportAlert("Contact Support", "पासवर्ड ईमेल पर नहीं भेजा जा सका। कृपया व्हाट्सएप बिज़नेस सपोर्ट से संपर्क करें।", false);
+            }, true);
         }
 
         function handleRegister() {
-            let data = {
-                name: document.getElementById('regName').value,
-                mobile: document.getElementById('regMobile').value,
-                email: document.getElementById('regEmail').value,
-                password: document.getElementById('regPass').value,
-                referral: document.getElementById('regReferral').value
-            };
-            if(!data.name || !data.mobile || !data.password) return customAlert("Error", "Name, Mobile & Password required", false);
-            
+            let data = { name: document.getElementById('regName').value.trim(), mobile: document.getElementById('regMobile').value.trim(), email: document.getElementById('regEmail').value.trim(), password: document.getElementById('regPass').value, referral: document.getElementById('regReferral').value.trim() };
+            if(!data.name || !data.mobile || !data.password) return customAlert("Error", "नाम, मोबाइल नंबर और पासवर्ड आवश्यक हैं।", false);
             apiCall('registerUser', data, function(res) {
                 if(res.success) {
-                    let msg = `<b>Registration Successful!</b><br><br><b>User ID:</b> ${res.uid}<br><b>Password:</b> ${res.password}<br><br><i>Take a screenshot!</i>`;
-                    customAlert("Welcome!", msg, true, "fas fa-user-check");
-                    currentUser = res.uid;
-                    currentUserName = res.name;
-                    localStorage.setItem("fintech_uid", currentUser);
-                    localStorage.setItem("fintech_name", currentUserName);
-                    loadDashboard();
-                } else customAlert("Failed", res.message, false);
+                    customAlert("Welcome!", `<b>पंजीकरण सफल रहा!</b><br><br><b>यूज़र आईडी:</b> ${res.uid}<br><b>पासवर्ड:</b> ${res.password}<br><br><i>कृपया स्क्रीनशॉट लें!</i>`, true, "fas fa-user-check");
+                    currentUser = res.uid; currentUserName = res.name;
+                    localStorage.setItem("fintech_uid", currentUser); localStorage.setItem("fintech_name", currentUserName);
+                    syncProfileLabels(); loadDashboard();
+                } else customAlert("Failed", res.message || "पंजीकरण पूरा नहीं हो सका।", false);
             });
         }
 
         function handleLogin() {
-            let id = document.getElementById('loginId').value;
+            let id = document.getElementById('loginId').value.trim();
             let pass = document.getElementById('loginPass').value;
-            if(!id || !pass) return customAlert("Error", "Credentials required", false);
-            
+            if(!id || !pass) return customAlert("Error", "कृपया लॉगिन विवरण दर्ज करें।", false);
             apiCall('loginUser', { loginId: id, password: pass }, function(res) {
                 if(res.success) {
-                    currentUser = res.uid;
-                    currentUserName = res.name;
-                    localStorage.setItem("fintech_uid", currentUser);
-                    localStorage.setItem("fintech_name", currentUserName);
-                    loadDashboard();
-                } else customAlert("Failed", res.message, false);
+                    currentUser = res.uid; currentUserName = res.name;
+                    localStorage.setItem("fintech_uid", currentUser); localStorage.setItem("fintech_name", currentUserName);
+                    syncProfileLabels(); loadDashboard();
+                } else customAlert("Failed", res.message || "लॉगिन विवरण गलत है।", false);
             });
         }
 
         function parseDateString(dStr) {
             if(!dStr) return 0;
-            try {
-                let parts = dStr.split(' | ');
-                let dParts = parts[0].split('-');
-                let timeStr = parts[1];
-                let formatted = `${dParts[1]}/${dParts[0]}/${dParts[2]} ${timeStr}`;
-                return new Date(formatted).getTime() || 0;
-            } catch(e) {
-                return 0;
-            }
+            try { let parts = dStr.split(' | '); let dParts = parts[0].split('-'); return new Date(`${dParts[1]}/${dParts[0]}/${dParts[2]} ${parts[1]}`).getTime() || 0; } catch(e) { return 0; }
         }
 
-        function loadDashboard() {
+        function renderRecentEarningsCards(allEarnings) {
+            const fallbackRows = [
+                { remark: "Daily ROI Bonus", date: "Sample Entry", amount: "0.00" },
+                { remark: "Referral Reward", date: "Sample Entry", amount: "0.00" },
+                { remark: "Cashback Credit", date: "Sample Entry", amount: "0.00" },
+                { remark: "Welcome Bonus", date: "Sample Entry", amount: "0.00" }
+            ];
+
+            const rows = allEarnings.slice(0, 4);
+            while (rows.length < 4) {
+                rows.push(fallbackRows[rows.length]);
+            }
+
+            let earnHtml = "";
+            rows.forEach(e => {
+                let rem = e.remark && String(e.remark).trim() !== "" ? String(e.remark) : "Earnings Credited";
+                earnHtml += `<div class="history-item"><div class="history-info"><h4>${rem}</h4><p>${e.date || ''}</p></div><div class="history-amount">+₹${e.amount}</div></div>`;
+            });
+
+            if (allEarnings.length > 4) {
+                earnHtml += `<span class="show-more-link" onclick="navTab('pageHistory', document.querySelectorAll('.nav-item')[2], 'All History', 'earnings')">Show More</span>`;
+            }
+            return earnHtml;
+        }
+
+        function loadDashboard(onLoaded = null) {
             apiCall('getUserData', { uid: currentUser }, function(res) {
                 if(res && res.success) {
                     userDataCache = res;
-                    document.getElementById('bottomNav').style.display = 'flex';
-                    switchPage('pageHome', 'Dashboard');
-
-                    if(res.userName && res.userName !== "") {
-                        currentUserName = res.userName;
-                        localStorage.setItem("fintech_name", currentUserName);
-                    }
-
-                    document.getElementById('profName').innerText = currentUserName;
-                    document.getElementById('profId').innerText = currentUser;
-                    if(document.getElementById('profNameHist')) document.getElementById('profNameHist').innerText = currentUserName;
-                    if(document.getElementById('profIdHist')) document.getElementById('profIdHist').innerText = currentUser;
-
+                    history.replaceState({ page: 'pageHome', title: 'Dashboard' }, '');
+                    showOnlyPage('pageHome', 'Dashboard');
+                    syncBottomNav('pageHome');
+                    if(res.userName) { currentUserName = res.userName; localStorage.setItem("fintech_name", currentUserName); }
+                    syncProfileLabels(); syncWithdrawCards();
                     if(res.settings && res.settings['Global Notification Pop-up']) {
                         let popupMsg = String(res.settings['Global Notification Pop-up']);
-                        if(!sessionStorage.getItem('notif_shown') && popupMsg.trim() !== "") {
-                            customAlert("Notification", popupMsg, true, "fas fa-bell");
-                            sessionStorage.setItem('notif_shown', 'true');
-                        }
+                        if(!sessionStorage.getItem('notif_shown') && popupMsg.trim() !== "") { customAlert("Notification", popupMsg, true, "fas fa-bell"); sessionStorage.setItem('notif_shown', 'true'); }
                     }
-
                     document.getElementById('homeBalance').innerText = '₹' + (res.balances.totalBalance || 0).toFixed(2);
                     document.getElementById('homeDep').innerText = '₹' + (res.balances.totalDeposit || 0).toFixed(2);
                     document.getElementById('homeEarn').innerText = '₹' + (res.balances.totalEarning || 0).toFixed(2);
-                    
-                    // Update Total Withdraw in the Withdraw Modal
-                    if(document.getElementById('modalTotalWithdraw')) {
-                        document.getElementById('modalTotalWithdraw').innerText = '₹' + (res.balances.totalWithdrawal || 0).toFixed(2);
-                    }
 
-                    let earnHtml = "";
-                    let allEarnings = (res.history.earnings || []).slice();
-                    
-                    allEarnings.sort((a,b) => parseDateString(b.date) - parseDateString(a.date));
-                    
-                    if(allEarnings.length == 0) {
-                        earnHtml = "<p style='text-align:center; color:#999; margin-top:20px;'>No earnings yet</p>";
-                    } else {
-                        let top3Earnings = allEarnings.slice(0, 3);
-                        top3Earnings.forEach(e => { 
-                            let rem = e.remark && String(e.remark).trim() !== "" ? String(e.remark) : "Earnings Credited";
-                            earnHtml += `<div class="history-item"><div class="history-info"><h4>${rem}</h4><p>${e.date || ''}</p></div><div class="history-amount">+₹${e.amount}</div></div>`; 
-                        });
-                        
-                        if(allEarnings.length > 3) {
-                            earnHtml += `<button class="btn" style="background:var(--secondary); margin-top:10px; font-size:0.95rem; font-weight:600; box-shadow:none;" onclick="navTab('pageHistory', document.querySelectorAll('.nav-item')[2], 'All History', 'earnings')">Show More Recent Earnings</button>`;
-                        }
-                    }
-                    document.getElementById('homeRecentEarnings').innerHTML = earnHtml;
+                    let allEarnings = (res.history.earnings || []).slice().sort((a,b) => parseDateString(b.date) - parseDateString(a.date));
+                    document.getElementById('homeRecentEarnings').innerHTML = renderRecentEarningsCards(allEarnings);
 
                     document.getElementById('myReferCode').innerText = currentUser;
-                    document.getElementById('refCount').innerText = res.balances.totalRefCount || 0; 
+                    document.getElementById('refCount').innerText = res.balances.totalRefCount || 0;
                     document.getElementById('refComm').innerText = '₹' + (res.balances.totalReferral || 0).toFixed(2);
 
-                    let referHtml = "";
-                    let refArr = (res.history.referrals || []).slice();
-                    refArr.sort((a,b) => parseDateString(b.date) - parseDateString(a.date));
-
-                    if(refArr.length == 0) {
-                        referHtml = "<p style='text-align:center; color:#999; margin-top:20px;'>No referrals yet</p>";
-                    } else {
-                        refArr.forEach(e => { 
-                            let mobile = e.mobile || ""; 
-                            let waLink = e.whatsappLink ? `<a href="${e.whatsappLink}" target="_blank" class="wa-btn" style="margin-top: 0;"><i class="fab fa-whatsapp"></i> Chat</a>` : (mobile ? `<a href="https://wa.me/91${mobile}" target="_blank" class="wa-btn" style="margin-top: 0;"><i class="fab fa-whatsapp"></i> Chat</a>` : '');
-                            
-                            let uName = e.name || "Referred User";
-                            let uID = e.uid || "Unknown ID";
-                            let rDate = e.date || "";
-                            
-                            referHtml += `
-                            <div class="history-item">
-                                <div class="history-info" style="width: 100%;">
-                                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                                        <h4 style="margin-bottom: 0;">${uName} <span style="font-size:0.8rem; color:#888;">(${uID})</span></h4>
-                                        ${waLink}
-                                    </div>
-                                    <p style="margin-bottom: 0; margin-top: 4px;">${rDate}</p>
-                                </div>
-                            </div>`; 
-                        });
-                    }
+                    let refArr = (res.history.referrals || []).slice().sort((a,b) => parseDateString(b.date) - parseDateString(a.date));
+                    let referHtml = refArr.length == 0 ? "<p style='text-align:center; color:#6b7280; margin-top:16px; font-weight:600;'>No referrals yet</p>" : "";
+                    refArr.forEach(e => {
+                        let mobile = e.mobile || "";
+                        let waLink = e.whatsappLink ? `<a href="${e.whatsappLink}" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i> Chat</a>` : (mobile ? `<a href="https://wa.me/91${mobile}" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i> Chat</a>` : '');
+                        referHtml += `<div class="history-item"><div class="history-info" style="width:100%;"><div style="display:flex; justify-content:space-between; align-items:center;"><h4>${e.name || "Referred User"} <span style="font-size:0.78rem; color:#6b7280;">(${e.uid || "Unknown ID"})</span></h4>${waLink}</div><p style="margin-top:3px;">${e.date || ''}</p></div></div>`;
+                    });
                     document.getElementById('referHistoryList').innerHTML = referHtml;
                 }
-            });
+            }, false, onLoaded);
         }
 
-        // --- UPDATED QR CODE FUNCTION ---
         function updateDepositQR(amount) {
             let upi = (userDataCache && userDataCache.settings) ? userDataCache.settings['ADMIN_UPI_ID'] : "";
             if(!upi) return;
             document.getElementById('upiDisplay').innerText = upi;
             let upiString = `upi://pay?pa=${upi}&pn=AppAdmin&cu=INR`;
             if(amount && amount > 0) upiString += `&am=${amount}`;
-            
-            // Show loader, hide image temporarily
             document.getElementById('qrLoader').style.display = 'flex';
             document.getElementById('paymentQr').style.display = 'none';
-            
-            // Set image source (this will trigger the onload event in HTML when ready)
             document.getElementById('paymentQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
         }
 
         function renderHistory(type, btnElement = null) {
             if(!userDataCache) return;
-
-            if(btnElement) {
-                document.querySelectorAll('.history-filters .btn').forEach(b => {
-                    b.classList.remove('active');
-                });
-                btnElement.classList.add('active');
-            } else {
-                let btns = document.querySelectorAll('.history-filters .btn');
-                let targetBtn = Array.from(btns).find(b => b.innerText.toLowerCase().includes(type.split('s')[0].toLowerCase()));
-                if(targetBtn) {
-                    btns.forEach(b => b.classList.remove('active'));
-                    targetBtn.classList.add('active');
-                }
-            }
-
+            if(btnElement) { document.querySelectorAll('.history-filters .btn').forEach(b => b.classList.remove('active')); btnElement.classList.add('active'); }
             let dataArr = [];
-            
             if (type === 'all') {
                 let dep = (userDataCache.history.transactions || []).filter(x => x.type=='Deposit').map(x => ({...x, _t: 'Deposit'}));
                 let wit = (userDataCache.history.transactions || []).filter(x => x.type=='Withdrawal').map(x => ({...x, _t: 'Withdrawal'}));
@@ -679,108 +1132,69 @@
                 let ern = (userDataCache.history.earnings || []).filter(x => x.type=='ROI').map(x => ({...x, _t: 'ROI Earning'}));
                 let ref = (userDataCache.history.earnings || []).filter(x => x.type=='Refferal' || x.type=='Referral').map(x => ({...x, _t: 'Referral Bonus'}));
                 dataArr = [...dep, ...wit, ...kyc, ...ern, ...ref];
-            } else if(type === 'deposits') { 
-                dataArr = (userDataCache.history.transactions||[]).filter(x => x.type=='Deposit').map(x=>({...x, _t: 'Deposit'})); 
-            } else if(type === 'withdrawals') { 
-                dataArr = (userDataCache.history.transactions||[]).filter(x => x.type=='Withdrawal').map(x=>({...x, _t: 'Withdrawal'})); 
-            } else if(type === 'earnings') { 
+            } else if(type === 'deposits') dataArr = (userDataCache.history.transactions||[]).filter(x => x.type=='Deposit').map(x=>({...x, _t: 'Deposit'}));
+            else if(type === 'withdrawals') dataArr = (userDataCache.history.transactions||[]).filter(x => x.type=='Withdrawal').map(x=>({...x, _t: 'Withdrawal'}));
+            else if(type === 'earnings') {
                 let ern = (userDataCache.history.earnings || []).filter(x => x.type=='ROI').map(x => ({...x, _t: 'ROI Earning'}));
                 let ref = (userDataCache.history.earnings || []).filter(x => x.type=='Refferal' || x.type=='Referral').map(x => ({...x, _t: 'Referral Bonus'}));
                 dataArr = [...ern, ...ref];
             }
-
             dataArr.sort((a,b) => parseDateString(b.date) - parseDateString(a.date));
-
-            let html = "";
-            if(dataArr.length == 0) html = "<p style='text-align:center; padding:30px 20px; color:#999; font-size:1.1rem;'>No Records Found!</p>";
-            
+            let html = dataArr.length == 0 ? "<p style='text-align:center; padding:26px 16px; color:#6b7280; font-size:1rem; font-weight:600;'>No Records Found!</p>" : "";
             dataArr.forEach(item => {
                 let statusColor = item.status == "Pending" ? "pending" : (item._t == "Withdrawal" ? "withdraw" : "");
                 let sign = (item._t == "Withdrawal" || item._t == "KYC") ? "" : "+";
                 let amountStr = item._t == "KYC" ? "KYC Update" : `${sign}₹${item.amount}`;
-                
                 let displayRemark = (item.remark && String(item.remark).trim() !== "") ? ' | ' + String(item.remark) : '';
-                
-                html += `<div class="history-item ${statusColor}">
-                            <div class="history-info">
-                                <h4>${item._t} ${item.status ? `(${item.status})` : ''}</h4>
-                                <p>${item.date || ''}${displayRemark}</p>
-                            </div>
-                            <div class="history-amount">${amountStr}</div>
-                         </div>`;
+                html += `<div class="history-item ${statusColor}"><div class="history-info"><h4>${item._t} ${item.status ? `(${item.status})` : ''}</h4><p>${item.date || ''}${displayRemark}</p></div><div class="history-amount">${amountStr}</div></div>`;
             });
             document.getElementById('mainHistoryList').innerHTML = html;
         }
 
         function submitDeposit() {
-            let amt = document.getElementById('depAmount').value;
-            let utr = document.getElementById('depUtr').value;
-            if(!amt || !utr) return customAlert("Warning", "Amount & UTR Required", false);
-            
-            closeForm('depositForm');
+            let amt = document.getElementById('depAmount').value.trim();
+            let utr = document.getElementById('depUtr').value.trim();
+            if(!amt || !utr) return customAlert("Warning", "राशि और यूटीआर नंबर आवश्यक हैं।", false);
             apiCall('submitDeposit', { uid: currentUser, amount: amt, utr: utr }, function(res) {
-                loadDashboard(); 
-                customAlert("Success", res.message, true);
-                document.getElementById('depAmount').value = ""; document.getElementById('depUtr').value = "";
-                updateDepositQR(""); 
+                document.getElementById('depAmount').value = ""; document.getElementById('depUtr').value = ""; updateDepositQR(""); loadDashboard();
+                customAlert("Success", res.message || "डिपॉज़िट अनुरोध सफलतापूर्वक भेज दिया गया है।", true);
             });
         }
 
         function submitWithdrawal() {
             let amt = parseFloat(document.getElementById('withAmount').value);
-            if(!amt || amt <= 0) return customAlert("Warning", "Enter valid amount", false);
-            if(amt > userDataCache.balances.totalBalance) return customAlert("Failed", "Insufficient Balance!", false);
-
-            closeForm('withdrawForm');
-            
+            if(!amt || amt <= 0) return customAlert("Warning", "कृपया सही निकासी राशि दर्ज करें।", false);
+            if(amt > userDataCache.balances.totalBalance) return customAlert("Failed", "पर्याप्त बैलेंस उपलब्ध नहीं है!", false);
             apiCall('submitWithdrawal', { uid: currentUser, amount: amt }, function(res) {
                 userDataCache.balances.totalBalance -= amt;
+                userDataCache.balances.totalWithdrawal = (userDataCache.balances.totalWithdrawal || 0) + amt;
                 document.getElementById('homeBalance').innerText = '₹' + userDataCache.balances.totalBalance.toFixed(2);
-                
-                customAlert("Pending", "Withdrawal Request Submitted. Balance Deducted.", true, "fas fa-clock");
-                document.getElementById('withAmount').value = "";
-                
-                loadDashboard(); 
+                syncWithdrawCards(); document.getElementById('withAmount').value = ""; loadDashboard();
+                customAlert("Pending", "निकासी अनुरोध भेज दिया गया है। बैलेंस काट लिया गया है।", true, "fas fa-clock");
             });
         }
 
         function submitKyc() {
-            let bName = document.getElementById('kycBank').value;
-            let acc = document.getElementById('kycAccount').value;
-            let ifsc = document.getElementById('kycIfsc').value;
-            let upi = document.getElementById('kycUpi').value;
-            if(!bName || !acc || !ifsc) return customAlert("Error", "Bank Details required", false);
-
+            let bName = document.getElementById('kycBank').value, acc = document.getElementById('kycAccount').value, ifsc = document.getElementById('kycIfsc').value, upi = document.getElementById('kycUpi').value;
+            if(!bName || !acc || !ifsc) return customAlert("Error", "बैंक विवरण आवश्यक हैं।", false);
             closeForm('kycForm');
-            apiCall('updateKYC', { uid: currentUser, bankName: bName, account: acc, ifsc: ifsc, upiId: upi }, function(res) {
-                customAlert("Updated", res.message, true);
-            });
+            apiCall('updateKYC', { uid: currentUser, bankName: bName, account: acc, ifsc: ifsc, upiId: upi }, function(res) { customAlert("Updated", res.message || "केवाईसी सफलतापूर्वक अपडेट हो गई है।", true); });
         }
 
         function shareReferral() {
             let appUrl = `https://ranjankspp888-code.github.io/Cashgain-india-/?ref=${currentUser}`;
             let shareMessage = `🚀 Join me on Cashgain and start earning daily rewards! 💸\n\nIt's a secure platform to grow your income easily. Don't miss out on this opportunity!\n\n👉 Click the link below to register directly (My Referral Code is Auto-Applied):\n${appUrl}`;
-            
-            if (navigator.share) {
-                navigator.share({ 
-                    title: 'Join Cashgain Today!', 
-                    text: shareMessage 
-                }).catch(e => { console.log("Share cancelled or failed", e); });
-            } else { 
-                navigator.clipboard.writeText(shareMessage); 
-                customAlert("Copied", "Impressive Referral message copied to clipboard!", true); 
-            }
+            if (navigator.share) navigator.share({ title: 'Join Cashgain Today!', text: shareMessage }).catch(() => {});
+            else { navigator.clipboard.writeText(shareMessage); customAlert("Copied", "रेफ़रल संदेश क्लिपबोर्ड पर कॉपी हो गया है!", true); }
         }
 
         function logout() {
-            currentUser = null; currentUserName = "User"; userDataCache = null;
-            localStorage.removeItem("fintech_uid"); 
-            localStorage.removeItem("fintech_name"); 
-            sessionStorage.removeItem("notif_shown");
+            closeDrawer(); currentUser = null; currentUserName = "User"; userDataCache = null;
+            localStorage.removeItem("fintech_uid"); localStorage.removeItem("fintech_name"); sessionStorage.removeItem("notif_shown");
             document.getElementById('bottomNav').style.display = 'none';
-            document.getElementById('loginId').value = "";
-            document.getElementById('loginPass').value = "";
-            switchPage('pageLogin', 'Login');
+            document.getElementById('loginId').value = ""; document.getElementById('loginPass').value = "";
+            history.replaceState({ page: 'pageLoginId', title: 'Cashgain' }, '');
+            showOnlyPage('pageLoginId', 'Cashgain');
         }
     </script>
 </body>
