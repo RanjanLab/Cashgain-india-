@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#00a86b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,7 @@
             --text-light: #6b7280;
             --border: #e5e7eb;
             --danger: #dc2626;
+            --keyboard-offset: 0px;
         }
 
         * {
@@ -91,14 +92,15 @@
         /* WIDE BOTTOM-UP INSTALL BANNER */
         .install-banner {
             position: fixed; left: 8px; right: 8px;
-            bottom: calc(10px + env(safe-area-inset-bottom));
+            bottom: calc(10px + env(safe-area-inset-bottom) + var(--keyboard-offset));
             background: #ffffff; border-radius: 20px; padding: 16px 16px;
             box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
             border: 1.5px solid #e5e7eb; z-index: 1800;
             display: none; align-items: center; gap: 14px;
             animation: slideUpBanner 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: bottom 0.16s ease-out;
         }
-        .install-banner.with-nav { bottom: calc(74px + env(safe-area-inset-bottom)); }
+        .install-banner.with-nav { bottom: calc(74px + env(safe-area-inset-bottom) + var(--keyboard-offset)); }
         .install-banner.show { display: flex; }
         @keyframes slideUpBanner { from { transform: translateY(120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .install-banner-icon { width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #00c47a 0%, #007d50 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -141,14 +143,23 @@
         .brand-name span { color: var(--primary); }
         .brand-tagline { font-size: 0.86rem; font-weight: 600; color: var(--text-light); margin-top: 3px; }
 
-        /* Auth & Pages */
-        .auth-page { display: none; min-height: 100dvh; background: #ffffff; padding: calc(22px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom)) 18px; flex-direction: column; justify-content: space-between; animation: slideInRight 0.2s ease-out forwards; }
+        /* Auth Full Pages with Keyboard-Safe Bottom Action Bar */
+        .auth-page {
+            display: none;
+            min-height: 100dvh;
+            background: #ffffff;
+            padding: calc(22px + env(safe-area-inset-top)) 18px calc(154px + env(safe-area-inset-bottom) + var(--keyboard-offset)) 18px;
+            flex-direction: column;
+            justify-content: flex-start;
+            animation: slideInRight 0.2s ease-out forwards;
+            transition: padding-bottom 0.16s ease-out;
+        }
         .auth-page.active { display: flex; }
         .auth-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; min-height: 36px; }
         .auth-back-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: var(--text-main); padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
         .page { display: none; padding: 14px 14px 156px 14px; min-height: calc(100dvh - 76px); animation: slideInRight 0.18s ease-out forwards; }
         .page.active { display: block; }
-        .full-flow-page { display: none; min-height: 100dvh; background: var(--bg); padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)) 16px; flex-direction: column; justify-content: space-between; animation: slideInRight 0.2s ease-out forwards; }
+        .full-flow-page { display: none; min-height: 100dvh; background: var(--bg); padding: calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom) + var(--keyboard-offset)) 16px; flex-direction: column; justify-content: flex-start; animation: slideInRight 0.2s ease-out forwards; }
         .full-flow-page.active { display: flex; }
         @keyframes slideInRight { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
 
@@ -158,7 +169,29 @@
         .step-dot.active { background: var(--primary); }
         .step-heading { font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; text-align: left; }
         .step-subtext { font-size: 0.95rem; color: var(--text-light); margin-bottom: 20px; line-height: 1.45; text-align: left; }
-        .auth-bottom-actions { max-width: 460px; width: 100%; margin: 20px auto 0 auto; }
+
+        .auth-bottom-actions {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: calc(var(--keyboard-offset) + env(safe-area-inset-bottom));
+            max-width: 460px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px 18px 16px 18px;
+            background: linear-gradient(to top, #ffffff 82%, rgba(255, 255, 255, 0));
+            z-index: 1400;
+            transition: bottom 0.16s ease-out;
+        }
+        .auth-page:not(.active) .auth-bottom-actions { display: none; }
+        .auth-page.has-install-banner .auth-bottom-actions {
+            bottom: calc(96px + var(--keyboard-offset) + env(safe-area-inset-bottom));
+        }
+
+        .full-flow-page .auth-bottom-actions {
+            background: linear-gradient(to top, var(--bg) 82%, rgba(244, 246, 249, 0));
+        }
+        .full-flow-page:not(.active) .auth-bottom-actions { display: none; }
 
         .input-group { margin-bottom: 16px; text-align: left; }
         .input-group label { display: block; margin-bottom: 7px; font-size: 0.9rem; color: var(--text-main); font-weight: 700; text-align: left; }
@@ -174,7 +207,7 @@
         .btn-muted { background: #e5e7eb; color: var(--text-main); box-shadow: none; }
         .btn-whatsapp { background: #16a34a; color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
 
-        .toggle-link { text-align: center; margin-top: 14px; color: var(--primary); cursor: pointer; font-size: 0.94rem; font-weight: 700; padding: 6px; }
+        .toggle-link { text-align: center; margin-top: 10px; color: var(--primary); cursor: pointer; font-size: 0.94rem; font-weight: 700; padding: 4px; }
         .forgot-link { text-align: right; margin-top: -4px; margin-bottom: 12px; color: var(--primary); cursor: pointer; font-size: 0.9rem; font-weight: 700; }
 
         .balance-card { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 18px; padding: 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 8px 22px rgba(0, 168, 107, 0.24); position: relative; overflow: hidden; }
@@ -204,17 +237,7 @@
         .history-amount { font-weight: 800; font-size: 1.1rem; color: var(--primary); white-space: nowrap; text-align: right; }
         .withdraw .history-amount { color: var(--danger); }
 
-        .show-more-link {
-            display: block;
-            text-align: center;
-            color: var(--primary);
-            font-size: 0.94rem;
-            font-weight: 800;
-            text-decoration: underline;
-            cursor: pointer;
-            margin-top: 10px;
-            padding: 6px 2px;
-        }
+        .show-more-link { display: block; text-align: center; color: var(--primary); font-size: 0.94rem; font-weight: 800; text-decoration: underline; cursor: pointer; margin-top: 10px; padding: 6px 2px; }
 
         .wa-btn { background-color: #16a34a; color: #ffffff; border: none; padding: 6px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
         .profile-card { background: var(--card); padding: 15px; border-radius: 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); }
@@ -226,6 +249,50 @@
         .manage-card:active { transform: scale(0.97); }
         .manage-card i { font-size: 1.75rem; color: var(--primary); margin-bottom: 8px; display: block; }
         .manage-card h4 { font-size: 0.96rem; font-weight: 700; color: var(--text-main); }
+
+        /* Bank Details Saved Card */
+        .bank-saved-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 18px;
+            margin-top: 12px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+        }
+        .bank-saved-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .bank-saved-head h4 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .bank-edit-btn {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .bank-edit-btn:active { background: rgba(255, 255, 255, 0.28); transform: scale(0.96); }
+        .bank-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 9px;
+            font-size: 0.9rem;
+        }
+        .bank-detail-row:last-child { margin-bottom: 0; }
+        .bank-detail-row span { opacity: 0.78; font-weight: 600; }
+        .bank-detail-row strong { font-weight: 800; text-align: right; word-break: break-all; }
 
         .refer-box { background: var(--card); padding: 18px 16px; border-radius: 16px; text-align: center; margin-bottom: 12px; border: 1px solid var(--border); }
         .refer-box h3 { font-size: 1rem; font-weight: 700; }
@@ -249,10 +316,6 @@
         .modal-desc { font-size: 0.94rem; color: var(--text-light); margin-bottom: 16px; line-height: 1.5; word-wrap: break-word; }
         .modal-actions { display: flex; flex-direction: column; gap: 9px; }
         .modal-actions.row { flex-direction: row; }
-
-        .form-modal { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px 18px 28px 18px; z-index: 1500; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.16); max-height: 88dvh; overflow-y: auto; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
-        .form-modal::before { content: ''; display: block; width: 44px; height: 5px; background: #d1d5db; border-radius: 10px; margin: 0 auto 16px auto; }
-        .close-form { position: absolute; right: 18px; top: 18px; font-size: 1.15rem; color: #374151; cursor: pointer; background: #f3f4f6; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
 
         .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.92); display: none; justify-content: center; align-items: center; z-index: 3000; }
         .spinner { border: 4px solid #e5e7eb; border-top: 4px solid var(--primary); border-radius: 50%; width: 42px; height: 42px; animation: spin 0.8s linear infinite; }
@@ -346,7 +409,7 @@
             <button class="drawer-item" onclick="closeDrawer(); navTab('pageManage', document.querySelectorAll('.nav-item')[3], 'Manage');"><i class="fas fa-user-cog"></i>Profile & Manage</button>
             <button class="drawer-item" onclick="closeDrawer(); openDepositFlow();"><i class="fas fa-wallet"></i>Deposit Funds</button>
             <button class="drawer-item" onclick="closeDrawer(); openWithdrawFlow();"><i class="fas fa-hand-holding-usd"></i>Withdraw Funds</button>
-            <button class="drawer-item" onclick="closeDrawer(); openForm('kycForm');"><i class="fas fa-building-columns"></i>Update KYC</button>
+            <button class="drawer-item" onclick="closeDrawer(); openBankDetailsPage();"><i class="fas fa-building-columns"></i>Bank Details</button>
             <button class="drawer-item" id="drawerInstallItem" onclick="closeDrawer(); triggerInstallApp();"><i class="fas fa-download"></i>Install App</button>
             <button class="drawer-item" onclick="closeDrawer(); window.open('https://wa.me/918873903209', '_blank');"><i class="fab fa-whatsapp"></i>WhatsApp Support</button>
             <button class="drawer-item danger" onclick="closeDrawer(); confirmLogout();"><i class="fas fa-power-off"></i>Logout</button>
@@ -387,7 +450,7 @@
             <p class="step-subtext">Enter your registered Mobile Number or User ID to continue.</p>
             <div class="input-group">
                 <label>Mobile Number or User ID</label>
-                <input type="text" id="loginId" placeholder="e.g. 9876543210 or CG1001" autocomplete="username">
+                <input type="text" id="loginId" placeholder="Registered mobile number or user ID" autocomplete="username">
             </div>
         </div>
         <div class="auth-bottom-actions">
@@ -405,7 +468,7 @@
             <div class="input-group">
                 <label>Password</label>
                 <div class="input-with-icon">
-                    <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+                    <input type="password" id="loginPass" placeholder="Account password" autocomplete="current-password">
                     <i class="fas fa-eye eye-toggle" onclick="togglePassVisibility('loginPass', this)"></i>
                 </div>
             </div>
@@ -419,7 +482,7 @@
             <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
             <h2 class="step-heading">Forgot Password</h2>
             <p class="step-subtext">Enter your registered Mobile Number or Email to receive your password.</p>
-            <div class="input-group"><label>Mobile Number or Email</label><input type="text" id="forgotId" placeholder="Enter Mobile or Email"></div>
+            <div class="input-group"><label>Mobile Number or Email</label><input type="text" id="forgotId" placeholder="Registered mobile number or email"></div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="handleForgotPass()">Send Password</button></div>
     </div>
@@ -431,7 +494,7 @@
             <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div></div>
             <h2 class="step-heading">What's your Full Name?</h2>
             <p class="step-subtext">Please enter your real name as per your bank account.</p>
-            <div class="input-group"><label>Full Name</label><input type="text" id="regName" placeholder="Enter your full name"></div>
+            <div class="input-group"><label>Full Name</label><input type="text" id="regName" placeholder="Full name as per bank account"></div>
         </div>
         <div class="auth-bottom-actions">
             <button class="btn" onclick="nextRegStep('regName', 'pageRegMobile', 'Mobile Number', true)">Next <i class="fas fa-arrow-right"></i></button>
@@ -445,7 +508,7 @@
             <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div></div>
             <h2 class="step-heading">Enter Mobile Number</h2>
             <p class="step-subtext">We will use this number to identify your Cashgain account.</p>
-            <div class="input-group"><label>Mobile Number</label><input type="number" id="regMobile" placeholder="10-digit mobile number"></div>
+            <div class="input-group"><label>Mobile Number</label><input type="number" id="regMobile" placeholder="10-digit active mobile number"></div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="nextRegStep('regMobile', 'pageRegEmail', 'Email Address', true)">Next <i class="fas fa-arrow-right"></i></button></div>
     </div>
@@ -456,7 +519,7 @@
             <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
             <h2 class="step-heading">What's your Email?</h2>
             <p class="step-subtext">Useful for password recovery and account alerts.</p>
-            <div class="input-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="e.g. name@gmail.com"></div>
+            <div class="input-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="Email address for recovery"></div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="nextRegStep('regEmail', 'pageRegPass', 'Set Password', false)">Next <i class="fas fa-arrow-right"></i></button></div>
     </div>
@@ -470,7 +533,7 @@
             <div class="input-group">
                 <label>Password</label>
                 <div class="input-with-icon">
-                    <input type="password" id="regPass" placeholder="Create password">
+                    <input type="password" id="regPass" placeholder="Create strong password">
                     <i class="fas fa-eye eye-toggle" onclick="togglePassVisibility('regPass', this)"></i>
                 </div>
             </div>
@@ -484,12 +547,12 @@
             <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div></div>
             <h2 class="step-heading">Have a Referral Code?</h2>
             <p class="step-subtext">Enter your friend's code below (Optional), then finish registration.</p>
-            <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="regReferral" placeholder="Enter referral code if any"></div>
+            <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="regReferral" placeholder="Friend referral code if any"></div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="handleRegister()"><i class="fas fa-user-check"></i> Register Now</button></div>
     </div>
 
-    <!-- ==================== FULL-PAGE DEPOSIT & WITHDRAWAL FLOW ==================== -->
+    <!-- ==================== FULL-PAGE DEPOSIT, WITHDRAWAL & BANK DETAILS FLOW ==================== -->
     <div id="pageDepositAmount" class="full-flow-page">
         <div class="auth-top-content">
             <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
@@ -498,7 +561,7 @@
             <p class="step-subtext">Enter the amount you want to deposit into your Cashgain wallet.</p>
             <div class="input-group">
                 <label>Enter Amount (₹)</label>
-                <input type="number" id="depAmount" placeholder="₹0" style="text-align: left; font-size: 1.55rem; font-weight: 800; color: var(--primary); border-color: var(--primary); background: rgba(0, 168, 107, 0.04);">
+                <input type="number" id="depAmount" placeholder="Amount in INR" style="text-align: left; font-size: 1.55rem; font-weight: 800; color: var(--primary); border-color: var(--primary); background: rgba(0, 168, 107, 0.04);">
             </div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="goDepositQrPage()">Next <i class="fas fa-arrow-right"></i></button></div>
@@ -518,7 +581,7 @@
             </div>
             <div class="input-group">
                 <label>UTR / Reference Number (12 Digit)</label>
-                <input type="text" id="depUtr" placeholder="Enter 12-digit UTR here" style="text-align: left; letter-spacing: 1px; font-weight: 700;">
+                <input type="text" id="depUtr" placeholder="12-digit payment UTR number" style="text-align: left; letter-spacing: 1px; font-weight: 700;">
             </div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="submitDeposit()"><i class="fas fa-check-circle"></i> Submit Deposit Request</button></div>
@@ -535,10 +598,42 @@
             </div>
             <div class="withdraw-input-card">
                 <label>Enter Withdrawal Amount (₹)</label>
-                <input type="number" id="withAmount" placeholder="₹0">
+                <input type="number" id="withAmount" placeholder="Withdrawal amount in INR">
             </div>
         </div>
         <div class="auth-bottom-actions"><button class="btn" onclick="submitWithdrawal()"><i class="fas fa-paper-plane"></i> Submit Withdrawal Request</button></div>
+    </div>
+
+    <!-- BANK DETAILS FULL PAGE -->
+    <div id="pageBankDetails" class="full-flow-page">
+        <div class="auth-top-content">
+            <div class="auth-top-bar"><button class="auth-back-btn" onclick="handleBackPress()"><i class="fas fa-arrow-left"></i> Back</button></div>
+            <h2 class="step-heading">Bank / UPI Details</h2>
+            <p class="step-subtext">Save your bank or UPI details for withdrawals and KYC verification.</p>
+
+            <!-- Saved Bank Card (Shown after filling details) -->
+            <div id="bankSavedCard" class="bank-saved-card" style="display: none;">
+                <div class="bank-saved-head">
+                    <h4><i class="fas fa-university"></i> Saved Bank Details</h4>
+                    <button class="bank-edit-btn" onclick="enableBankEditMode()"><i class="fas fa-pen"></i> Edit</button>
+                </div>
+                <div class="bank-detail-row"><span>Bank Name</span><strong id="savedKycBank">---</strong></div>
+                <div class="bank-detail-row"><span>Account Number</span><strong id="savedKycAccount">---</strong></div>
+                <div class="bank-detail-row"><span>IFSC Code</span><strong id="savedKycIfsc">---</strong></div>
+                <div class="bank-detail-row"><span>UPI ID</span><strong id="savedKycUpi">---</strong></div>
+            </div>
+
+            <!-- Bank Form (Shown when empty or editing) -->
+            <div id="bankFormContainer">
+                <div class="input-group"><label>Bank Name</label><input type="text" id="kycBank" placeholder="Bank name"></div>
+                <div class="input-group"><label>Account Number</label><input type="number" id="kycAccount" placeholder="Bank account number"></div>
+                <div class="input-group"><label>IFSC Code</label><input type="text" id="kycIfsc" placeholder="Branch IFSC code"></div>
+                <div class="input-group"><label>UPI ID</label><input type="text" id="kycUpi" placeholder="Linked UPI ID"></div>
+            </div>
+        </div>
+        <div class="auth-bottom-actions" id="bankSubmitBar">
+            <button class="btn" onclick="submitKyc()"><i class="fas fa-check-circle"></i> Submit KYC</button>
+        </div>
     </div>
 
     <!-- ==================== MAIN APP PAGES ==================== -->
@@ -600,20 +695,10 @@
         <div class="manage-grid">
             <div class="manage-card" onclick="openDepositFlow()"><i class="fas fa-wallet"></i><h4>Deposit Funds</h4></div>
             <div class="manage-card" onclick="openWithdrawFlow()"><i class="fas fa-hand-holding-usd"></i><h4>Withdraw Funds</h4></div>
-            <div class="manage-card" onclick="openForm('kycForm')"><i class="fas fa-building-columns"></i><h4>Update KYC</h4></div>
+            <div class="manage-card" onclick="openBankDetailsPage()"><i class="fas fa-building-columns"></i><h4>Bank Details</h4></div>
             <div class="manage-card" onclick="window.open('https://wa.me/918873903209', '_blank')"><i class="fab fa-whatsapp" style="color:#16a34a;"></i><h4>Support</h4></div>
             <div class="manage-card" onclick="confirmLogout()" style="grid-column: span 2; padding: 14px;"><i class="fas fa-power-off" style="color:#dc2626; display:inline; margin-right:6px; font-size:1.15rem;"></i><h4 style="display:inline; color:#dc2626;">Logout</h4></div>
         </div>
-    </div>
-
-    <div class="form-modal" id="kycForm">
-        <div class="close-form" onclick="closeForm('kycForm')"><i class="fas fa-times"></i></div>
-        <h3 style="margin-bottom: 14px; font-size:1.25rem; font-weight: 800;">Bank/UPI KYC</h3>
-        <div class="input-group"><label>Bank Name</label><input type="text" id="kycBank" placeholder="e.g. SBI, HDFC"></div>
-        <div class="input-group"><label>Account Number</label><input type="number" id="kycAccount" placeholder="Enter Account Number"></div>
-        <div class="input-group"><label>IFSC Code</label><input type="text" id="kycIfsc" placeholder="Enter IFSC"></div>
-        <div class="input-group"><label>UPI ID</label><input type="text" id="kycUpi" placeholder="e.g. name@upi"></div>
-        <button class="btn" onclick="submitKyc()">Submit KYC</button>
     </div>
 
     <div class="bottom-nav" id="bottomNav" style="display: none;">
@@ -636,6 +721,22 @@
         let deferredPrompt = null;
         let splashDismissed = false;
 
+        // ==================== KEYBOARD-SAFE BOTTOM POSITIONING ====================
+        function syncKeyboardOffset() {
+            let kbOffset = 0;
+            if (window.visualViewport) {
+                const diff = window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop;
+                if (diff > 60) kbOffset = Math.round(diff);
+            }
+            document.documentElement.style.setProperty('--keyboard-offset', kbOffset + 'px');
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncKeyboardOffset);
+            window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
+        }
+        window.addEventListener('resize', syncKeyboardOffset);
+
         function hideSplashScreen() {
             if (splashDismissed) return;
             splashDismissed = true;
@@ -651,6 +752,13 @@
                 || localStorage.getItem('cashgain_app_installed') === 'true';
         }
 
+        function syncAuthBannerClass() {
+            const bannerVisible = document.getElementById('installBanner').classList.contains('show');
+            document.querySelectorAll('.auth-page').forEach(p => {
+                p.classList.toggle('has-install-banner', bannerVisible);
+            });
+        }
+
         function updateInstallBannerVisibility(pageId) {
             const banner = document.getElementById('installBanner');
             const drawerItem = document.getElementById('drawerInstallItem');
@@ -659,6 +767,7 @@
             if (isAppInstalled()) {
                 banner.classList.remove('show');
                 if (drawerItem) drawerItem.style.display = 'none';
+                syncAuthBannerClass();
                 return;
             }
             if (drawerItem) drawerItem.style.display = 'flex';
@@ -670,9 +779,13 @@
             } else {
                 banner.classList.remove('show');
             }
+            syncAuthBannerClass();
         }
 
-        function dismissInstallBanner() { document.getElementById('installBanner').classList.remove('show'); }
+        function dismissInstallBanner() {
+            document.getElementById('installBanner').classList.remove('show');
+            syncAuthBannerClass();
+        }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -778,6 +891,7 @@
 
         window.onload = function() {
             hideLoader();
+            syncKeyboardOffset();
             setupManifestAndServiceWorker();
 
             const safetyTimer = setTimeout(hideSplashScreen, 12000);
@@ -827,6 +941,50 @@
             if (document.getElementById('modalTotalWithdraw')) document.getElementById('modalTotalWithdraw').innerText = '₹' + totalWith.toFixed(2);
         }
 
+        function getSavedBankDetails() {
+            if (!currentUser) return null;
+            try {
+                const raw = localStorage.getItem('cashgain_bank_' + currentUser);
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) { return null; }
+        }
+
+        function renderBankDetailsState(forceEdit = false) {
+            const saved = getSavedBankDetails();
+            const card = document.getElementById('bankSavedCard');
+            const formBox = document.getElementById('bankFormContainer');
+            const submitBar = document.getElementById('bankSubmitBar');
+
+            if (saved && saved.bankName && saved.account && saved.ifsc && !forceEdit) {
+                document.getElementById('savedKycBank').innerText = saved.bankName;
+                document.getElementById('savedKycAccount').innerText = saved.account;
+                document.getElementById('savedKycIfsc').innerText = saved.ifsc;
+                document.getElementById('savedKycUpi').innerText = saved.upiId || '---';
+                card.style.display = 'block';
+                formBox.style.display = 'none';
+                submitBar.style.display = 'none';
+            } else {
+                card.style.display = 'none';
+                formBox.style.display = 'block';
+                submitBar.style.display = 'block';
+                if (saved) {
+                    document.getElementById('kycBank').value = saved.bankName || '';
+                    document.getElementById('kycAccount').value = saved.account || '';
+                    document.getElementById('kycIfsc').value = saved.ifsc || '';
+                    document.getElementById('kycUpi').value = saved.upiId || '';
+                }
+            }
+        }
+
+        function enableBankEditMode() {
+            renderBankDetailsState(true);
+        }
+
+        function openBankDetailsPage() {
+            renderBankDetailsState(false);
+            navigateTo('pageBankDetails', 'Bank Details');
+        }
+
         function openDrawer() { drawerOpen = true; document.getElementById('drawerBackdrop').classList.add('open'); document.getElementById('drawerPanel').classList.add('open'); history.pushState({ drawer: true, page: currentPageId }, ''); }
         function closeDrawer() { drawerOpen = false; document.getElementById('drawerBackdrop').classList.remove('open'); document.getElementById('drawerPanel').classList.remove('open'); }
 
@@ -861,6 +1019,7 @@
             else appBar.classList.remove('home-only');
             if (currentUser && isMainTab) bottomNav.style.display = 'flex';
             else bottomNav.style.display = 'none';
+            if (pageId === 'pageBankDetails') renderBankDetailsState(false);
             updateInstallBannerVisibility(pageId);
         }
 
@@ -961,7 +1120,13 @@
             }
         }
 
-        function openForm(id) { document.getElementById('alertModal').style.display = 'none'; document.getElementById(id).style.display = 'block'; activeModalId = id; history.pushState({ modal: id, page: currentPageId }, ''); }
+        function openForm(id) {
+            if (id === 'kycForm') { openBankDetailsPage(); return; }
+            document.getElementById('alertModal').style.display = 'none';
+            document.getElementById(id).style.display = 'block';
+            activeModalId = id;
+            history.pushState({ modal: id, page: currentPageId }, '');
+        }
         function closeForm(id) { document.getElementById(id).style.display = 'none'; if (activeModalId === id) activeModalId = null; }
 
         async function apiCall(action, payload, successCallback, silentNotice = false, onDone = null) {
@@ -1058,9 +1223,7 @@
             ];
 
             const rows = allEarnings.slice(0, 4);
-            while (rows.length < 4) {
-                rows.push(fallbackRows[rows.length]);
-            }
+            while (rows.length < 4) rows.push(fallbackRows[rows.length]);
 
             let earnHtml = "";
             rows.forEach(e => {
@@ -1175,10 +1338,18 @@
         }
 
         function submitKyc() {
-            let bName = document.getElementById('kycBank').value, acc = document.getElementById('kycAccount').value, ifsc = document.getElementById('kycIfsc').value, upi = document.getElementById('kycUpi').value;
+            let bName = document.getElementById('kycBank').value.trim();
+            let acc = document.getElementById('kycAccount').value.trim();
+            let ifsc = document.getElementById('kycIfsc').value.trim();
+            let upi = document.getElementById('kycUpi').value.trim();
             if(!bName || !acc || !ifsc) return customAlert("Error", "बैंक विवरण आवश्यक हैं।", false);
-            closeForm('kycForm');
-            apiCall('updateKYC', { uid: currentUser, bankName: bName, account: acc, ifsc: ifsc, upiId: upi }, function(res) { customAlert("Updated", res.message || "केवाईसी सफलतापूर्वक अपडेट हो गई है।", true); });
+            apiCall('updateKYC', { uid: currentUser, bankName: bName, account: acc, ifsc: ifsc, upiId: upi }, function(res) {
+                if (currentUser) {
+                    localStorage.setItem('cashgain_bank_' + currentUser, JSON.stringify({ bankName: bName, account: acc, ifsc: ifsc, upiId: upi }));
+                }
+                renderBankDetailsState(false);
+                customAlert("Updated", res.message || "बैंक विवरण सफलतापूर्वक सेव हो गए हैं।", true);
+            });
         }
 
         function shareReferral() {
