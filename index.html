@@ -781,6 +781,7 @@
         function isAppInstalled() {
             return window.matchMedia('(display-mode: standalone)').matches
                 || window.navigator.standalone === true
+                || (document.referrer && document.referrer.includes('android-app://'))
                 || localStorage.getItem('cashgain_app_installed') === 'true';
         }
 
@@ -938,6 +939,7 @@
                 if(savedName && savedName !== "undefined" && savedName !== "null") currentUserName = savedName;
                 syncProfileLabels();
                 history.replaceState({ page: 'pageHome', title: 'Dashboard' }, '');
+                updateInstallBannerVisibility('pageHome');
                 loadDashboard(function() {
                     clearTimeout(safetyTimer);
                     hideSplashScreen();
@@ -951,6 +953,7 @@
             } else {
                 history.replaceState({ page: 'pageLoginId', title: 'Cashgain' }, '');
                 showOnlyPage('pageLoginId', 'Cashgain');
+                updateInstallBannerVisibility('pageLoginId');
                 clearTimeout(safetyTimer);
                 hideSplashScreen();
             }
